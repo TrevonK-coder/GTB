@@ -432,7 +432,8 @@
         });
         const fresh = anns.filter((a) => Date.now() - new Date(a.created_at) < 3 * 86400000);
         fresh.slice(0, 2).forEach((a) => items.push({ icon: '📣', title: a.title, sub: `Announcement · ${when(a.created_at)}`, go: 'dashboard' }));
-        if (me.isAdmin && pendingReqs) items.push({ icon: '🏗️', title: `${pendingReqs} request${pendingReqs > 1 ? 's' : ''} waiting`, sub: 'Command Center', badge: 'Admin', go: 'command' });
+        if (window.gtbMoneyNeedsYou) { try { items.push(...window.gtbMoneyNeedsYou()); } catch (e) { console.error(e); } }
+        if (me.isAdmin && pendingReqs) items.push({ icon: '🏗️', title: `${pendingReqs} application${pendingReqs > 1 ? 's' : ''} or profile change${pendingReqs > 1 ? 's' : ''} waiting`, sub: 'Command Center', badge: 'Admin', go: 'command' });
         return items;
     }
 
@@ -640,6 +641,8 @@
         applySigs();
         await loadMembers();
         paintAvatar();
+        window.gtbLiveRefreshNeeds = renderNeedsYou;
+        if (window.gtbMoneyInit) window.gtbMoneyInit(me, members).catch((e) => console.error('[GTB] money', e));
         setupChat();
         $('refreshTeamData')?.addEventListener('click', () => { loadTasks(); loadSignatures(); loadCommand(); });
         await Promise.all([loadAnnouncements(), loadTasks(), loadSignatures(), loadCommand()]);

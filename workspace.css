@@ -758,3 +758,83 @@ body.no-scroll { overflow: hidden; }
     .doc-tab { flex: 0 0 auto; white-space: nowrap; }
     .sample-note { margin: 0 2px 12px; }
 }
+
+/* ── Treasury, Shares, Requests (live) ── */
+.pill { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 3px 8px; border-radius: 8px; border: 1px solid currentColor; white-space: nowrap; flex-shrink: 0; }
+.contrib-none { color: var(--muted); }
+.txt-yellow { color: var(--yellow); }
+.modal-sub { font-size: 12px; margin: 6px 0 16px; line-height: 1.5; }
+.admin-entry { display: none !important; }
+.admin-mode .admin-entry { display: block !important; }
+.admin-mode label.admin-entry { display: flex !important; }
+.row-compact { padding: 12px 14px; }
+.hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.seg-sm { margin-bottom: 0; }
+.seg-sm .seg-btn { padding: 6px 10px; font-size: 11px; }
+
+.pay-text { white-space: pre-wrap; font-size: 15px; font-weight: 700; line-height: 1.6; background: var(--bg); border: 1px solid rgba(34,212,122,0.3); border-radius: 12px; padding: 14px 16px; overflow-wrap: anywhere; }
+.pay-steps { margin: 14px 0 16px 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.pay-steps strong { color: var(--text); }
+
+.fund-item { flex-direction: column; align-items: stretch; gap: 8px; }
+.fund-top { display: flex; align-items: center; gap: 12px; }
+.fund-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.vote-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+.vote-count { font-size: 11px; color: var(--muted); }
+.vote-btns { display: flex; gap: 6px; }
+.btn.voted { border-color: var(--accent); background: rgba(124,111,255,0.15); color: var(--accent); }
+.invest-foot { font-size: 10px; color: var(--muted); }
+.invest-tag.approved { color: var(--accent); border: 1px solid rgba(124,111,255,0.4); }
+.invest-tag.rejected { color: var(--red); border: 1px solid rgba(255,92,92,0.3); }
+.invest-tag.completed { color: var(--muted); border: 1px solid var(--border); }
+.admin-row select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: 600 12px 'Syne', sans-serif; }
+
+.ledger-list { display: flex; flex-direction: column; gap: 8px; }
+.ledger-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.ledger-row.pending { border-color: rgba(251,191,36,0.35); }
+.ledger-row.rejected { opacity: .55; }
+.lr-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lr-who { font-weight: 700; font-size: 13px; }
+.lr-what { font-size: 12px; color: #b8b8c4; overflow-wrap: anywhere; }
+.lr-meta { font-size: 10px; color: var(--muted); }
+.lr-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.lr-amt { font-weight: 800; font-size: 15px; white-space: nowrap; }
+.lr-amt.in { color: var(--green); }
+.lr-amt.out { color: var(--red); }
+.lr-actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+
+.cap-list { display: flex; flex-direction: column; gap: 8px; }
+.cap-row { display: grid; grid-template-columns: 1.4fr auto 1fr 1fr auto; gap: 8px 14px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+.cap-who { font-weight: 700; }
+.cap-num, .cap-vote { font-size: 11px; color: var(--muted); }
+.cap-num { color: var(--text); }
+.legend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.my-money-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.my-money-stats > div { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.my-money-stats span { font-size: 10px; color: var(--muted); }
+.my-money-stats strong { font-size: 18px; }
+.mini-ledger { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.mini-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #b8b8c4; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.mini-row .mono { color: var(--text); white-space: nowrap; }
+.req-meta { display: block; font-size: 10px !important; margin-top: 4px; }
+
+@media (max-width: 760px) {
+    .cap-row { grid-template-columns: 1fr auto; gap: 4px 10px; }
+    .cap-row .cap-who { grid-column: 1; grid-row: 1; }
+    .cap-row .pill { grid-column: 2; grid-row: 1; justify-self: end; }
+    .cap-row .cap-num { grid-column: 1; grid-row: 2; }
+    .cap-row .cap-vote { grid-column: 1; grid-row: 3; }
+    .cap-row .btn { grid-column: 2; grid-row: 2 / span 2; align-self: center; }
+    .row-compact { flex-direction: row !important; align-items: center !important; }
+    .row-compact .doc-info { flex: 1; }
+    .card-header .hdr-actions { width: 100%; justify-content: space-between; }
+    .equity-chart-wrap { align-items: center; }
+    .equity-legend { width: 100%; }
+    .invest-grid { grid-template-columns: 1fr; }
+    .my-money-stats strong { font-size: 16px; }
+    .req-item .pill { align-self: flex-start; }
+}
+.stat-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .stat-value { font-size: 16px; } .wb-stats .stat-box { padding: 10px; } }
