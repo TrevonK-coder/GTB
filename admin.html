@@ -10,6 +10,7 @@
         href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap"
         rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="gtb-auth.js"></script>
     <script src="supabase-config.js"></script>
     <style>
         *,
@@ -703,7 +704,7 @@
                 const { error } = await sb.auth.signInWithPassword({ email, password: pass });
                 if (error) throw new Error(/invalid/i.test(error.message) ? 'That email and password do not match.' : error.message);
                 const me = await gtbCurrentMember();
-                if (!me || !me.isAdmin) { await sb.auth.signOut(); throw new Error(me ? 'Admin access only.' : GTB_NOT_MEMBER); }
+                if (!me || !me.isAdmin) throw new Error(me ? 'Admin access only.' : GTB_NOT_MEMBER); // stay signed in: the account may use other Glad To Build sites
                 showAdmin();
             } catch (err) {
                 errEl.textContent = err.message || 'Login failed.';
