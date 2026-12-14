@@ -11,7 +11,8 @@ function setGroqKey(key) { localStorage.setItem('gtb_groq_key', key); }
 // (see migrations/). The browser only decides what to show; the database decides what is allowed.
 let _gtbClient = null;
 function gtbClient() {
-    if (!_gtbClient && window.supabase) _gtbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // One sign-in for every *.gladtobuild.tech site (see gtb-auth.js).
+    if (!_gtbClient && window.supabase) _gtbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { ...(window.gtbAuth ? window.gtbAuth() : {}) } });
     return _gtbClient;
 }
 

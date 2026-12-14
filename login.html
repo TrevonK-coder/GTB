@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="gtb-auth.js"></script>
     <script src="supabase-config.js"></script>
     <style>
         /* Specific overrides for login portal */
@@ -86,6 +87,10 @@
             const fail = msg => { errEl.textContent = msg; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Authenticate →'; };
 
             if (await gtbCurrentMember()) { window.location.href = 'index.html'; return; }
+            // Signed in on another Glad To Build site, but not a GTB member: say so instead of asking for a password again.
+            const sbNow = gtbClient();
+            const { data: { session: here } } = sbNow ? await sbNow.auth.getSession() : { data: { session: null } };
+            if (here) fail('You are signed in as ' + (here.user.email || 'another account') + '. ' + GTB_NOT_MEMBER);
 
             const go = async () => {
                 const email = document.getElementById('loginEmail').value.trim().toLowerCase();
@@ -97,7 +102,7 @@
                 const { error } = await sb.auth.signInWithPassword({ email, password: pass });
                 if (error) return fail(/invalid/i.test(error.message) ? 'That email and password do not match.' : /rate|many/i.test(error.message) ? 'Too many tries. Wait a minute and try again.' : error.message);
                 const member = await gtbCurrentMember();
-                if (!member) { await sb.auth.signOut(); return fail(GTB_NOT_MEMBER); }
+                if (!member) return fail(GTB_NOT_MEMBER); // stay signed in: the account may use other Glad To Build sites
                 window.location.href = 'index.html';
             };
             btn.addEventListener('click', go);
