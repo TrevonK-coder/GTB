@@ -42,7 +42,7 @@
     function errText(error, fallback) {
         const m = `${error?.code || ''} ${error?.message || ''}`;
         if (/42P01|PGRST205|does not exist|Could not find the table/i.test(m)) return 'Treasury is not switched on yet (run the treasury SQL).';
-        if (error?.code === '23505') return 'That M-Pesa code is already recorded.';
+        if (error?.code === '23505') return 'That transaction code is already recorded.';
         if (/row-level security|permission denied/i.test(m)) return 'Not allowed for your account.';
         return `${fallback} (${error?.message || 'unknown error'})`;
     }
@@ -130,10 +130,15 @@
         else { btn.textContent = 'Record my payment'; btn.disabled = false; }
 
         // how to pay
-        const txt = String(settings.treasury.pay_text || '').trim();
-        $('payInfo').innerHTML = txt
-            ? `<div class="pay-text">${esc(txt)}</div>`
-            : `<div class="empty-state">${me.isAdmin ? 'Add the Paybill or Till number members should pay to (tap Edit).' : 'Payment details are not set yet. Ask the Architect.'}</div>`;
+        const t = settings.treasury;
+        const txt = String(t.pay_text || '').trim();
+        const lines = [];
+        if (t.mpesa_number) lines.push(`<div class="pay-line"><span class="mono">M-PESA · SEND MONEY</span><strong>${esc(t.mpesa_number)}</strong>${t.mpesa_name ? `<span>${esc(t.mpesa_name)}</span>` : ''}</div>`);
+        if (t.mpesa_number) lines.push(`<div class="pay-line"><span class="mono">FROM ABROAD</span><strong>Remitly → M-Pesa</strong><span>to the same number</span></div>`);
+        if (t.till) lines.push(`<div class="pay-line"><span class="mono">${t.account ? 'PAYBILL' : 'TILL (BUY GOODS)'}</span><strong>${esc(t.till)}</strong>${t.account ? `<span>Account: ${esc(t.account)}</span>` : ''}</div>`);
+        if (txt) lines.push(`<div class="pay-text">${esc(txt)}</div>`);
+        $('payInfo').innerHTML = lines.join('')
+            || `<div class="empty-state">${me.isAdmin ? 'Add the M-Pesa number members should send to (tap Edit).' : 'Payment details are not set yet. Ask the Architect.'}</div>`;
 
         renderFundraisers();
         renderInvestments('investGrid');
@@ -227,6 +232,7 @@
         if (l.kind === 'contribution' && l.period) return `Contribution · ${new Date(l.period + 'T00:00:00').toLocaleDateString([], { month: 'short', year: 'numeric' })}`;
         if (l.kind === 'fundraiser') return 'Fundraiser · ' + (funds.find((f) => f.id === l.fundraiser_id)?.name || '');
         if (l.kind === 'investment' || l.kind === 'return') return KIND_LABEL[l.kind] + ' · ' + (invs.find((i) => i.id === l.investment_id)?.title || '');
+        if (l.kind === 'expense' && l.member_id && l.direction === 'out') return 'Payout';
         return KIND_LABEL[l.kind] || l.kind;
     }
 
@@ -278,12 +284,13 @@
         $('ledgerModalTitle').textContent = admin ? 'Add a ledger entry' : 'Record a payment';
         $('ledgerModalSub').textContent = admin
             ? 'Money in or out of the treasury. Confirmed entries count in the balance right away.'
-            : 'After you pay with M-Pesa, add the code from the SMS. An admin will confirm it.';
+            : 'After you send the money (M-Pesa or Remitly), add the transaction code. An admin will confirm it.';
         $('lgMember').innerHTML = `<option value="">— GTB (no member) —</option>` + members.map((m) => `<option value="${esc(m.id)}">${esc(m.display_name || m.id)}</option>`).join('');
         $('lgMember').value = admin ? '' : me.id;
         const opts = [['contribution', 'Monthly contribution']]
             .concat(funds.filter((f) => f.status === 'open').map((f) => ['fund:' + f.id, 'Fundraiser: ' + f.name]));
         if (admin) {
+            opts.push(['payout', 'Pay a member / editor (money out)']);
             opts.push(['expense', 'Expense (money out)']);
             invs.filter((i) => ['approved', 'active', 'completed'].includes(i.status)).forEach((i) => {
                 opts.push(['inv-out:' + i.id, `Invest in: ${i.title} (money out)`]);
@@ -295,7 +302,7 @@
         $('lgPurpose').value = opts.some((o) => o[0] === purpose) ? purpose : 'contribution';
         $('lgAmount').value = settings.treasury.monthly_kes || '';
         $('lgPeriod').value = monthStart().slice(0, 7);
-        $('lgRef').value = ''; $('lgNote').value = '';
+        $('lgRef').value = ''; $('lgNote').value = ''; $('lgMethod').value = settings.treasury.till ? 'Till' : 'M-Pesa';
         $('lgConfirmed').checked = true;
         syncPurpose();
         openModal('ledgerModal');
@@ -315,14 +322,16 @@
         if (!(amount > 0)) return toast('⚠ Enter an amount.');
         const ref = $('lgRef').value.trim().toUpperCase();
         const admin = ledgerMode === 'admin';
-        if (!admin && ref.length < 6) return toast('⚠ Add the M-Pesa code from your SMS.');
+        const method = $('lgMethod').value;
+        if (!admin && method !== 'Cash' && ref.length < 4) return toast('⚠ Add the transaction code (M-Pesa SMS or Remitly receipt).');
         const row = {
-            amount_kes: amount, reference: ref || null, note: $('lgNote').value.trim(), created_by: me.id,
+            amount_kes: amount, reference: ref || null, note: [method, $('lgNote').value.trim()].filter(Boolean).join(' · ').slice(0, 500), created_by: me.id,
             member_id: admin ? ($('lgMember').value || null) : me.id, direction: 'in', status: admin && $('lgConfirmed').checked ? 'confirmed' : 'pending'
         };
         if (p === 'contribution') { row.kind = 'contribution'; row.period = ($('lgPeriod').value || monthStart().slice(0, 7)) + '-01'; }
         else if (p.startsWith('fund:')) { row.kind = 'fundraiser'; row.fundraiser_id = +p.slice(5); }
         else if (p === 'expense') { row.kind = 'expense'; row.direction = 'out'; }
+        else if (p === 'payout') { row.kind = 'expense'; row.direction = 'out'; if (!row.member_id) return toast('⚠ Pick who you paid.'); }
         else if (p.startsWith('inv-out:')) { row.kind = 'investment'; row.direction = 'out'; row.investment_id = +p.slice(8); }
         else if (p.startsWith('inv-ret:')) { row.kind = 'return'; row.investment_id = +p.slice(8); }
         else if (p === 'other-out') { row.kind = 'other'; row.direction = 'out'; }
@@ -530,11 +539,16 @@
             $('piAmount').value = settings.treasury.monthly_kes || '';
             $('piDueDay').value = settings.treasury.due_day || 5;
             $('piText').value = settings.treasury.pay_text || '';
+            $('piMpesa').value = settings.treasury.mpesa_number || '';
+            $('piMpesaName').value = settings.treasury.mpesa_name || '';
+            $('piTill').value = settings.treasury.till || '';
+            $('piAccount').value = settings.treasury.account || '';
             openModal('payInfoModal');
         });
         $('payInfoForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const value = { ...settings.treasury, monthly_kes: Number($('piAmount').value), due_day: Math.min(28, Math.max(1, Number($('piDueDay').value) || 5)), pay_text: $('piText').value.trim() };
+            const value = { ...settings.treasury, monthly_kes: Number($('piAmount').value), due_day: Math.min(28, Math.max(1, Number($('piDueDay').value) || 5)), pay_text: $('piText').value.trim(),
+                mpesa_number: $('piMpesa').value.trim(), mpesa_name: $('piMpesaName').value.trim(), till: $('piTill').value.trim(), account: $('piAccount').value.trim() };
             const { error } = await sb.from('gtb_settings').upsert({ key: 'treasury', value });
             if (error) return toast('⚠ ' + errText(error, 'Could not save'));
             closeModal('payInfoModal'); toast('✓ Payment details saved'); loadAll();

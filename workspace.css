@@ -838,3 +838,7 @@ body.no-scroll { overflow: hidden; }
 }
 .stat-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 760px) { .stat-value { font-size: 16px; } .wb-stats .stat-box { padding: 10px; } }
+.pay-line { display: flex; flex-direction: column; gap: 2px; background: var(--bg); border: 1px solid rgba(34,212,122,0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.pay-line .mono { font-size: 10px; color: var(--muted); letter-spacing: .5px; }
+.pay-line strong { font-size: 18px; letter-spacing: .5px; }
+.pay-line span:not(.mono) { font-size: 12px; color: #b8b8c4; }
