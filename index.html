@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060609">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>GTB Intranet — Workspace</title>
     <link rel="icon" type="image/png" href="gtb-logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
@@ -12,9 +15,6 @@
     <script src="supabase-config.js"></script>
 </head>
 <body>
-    <!-- CUSTOM CURSOR -->
-    <div id="cursor-dot"></div>
-    <div id="cursor-ring"></div>
 
     <div class="workspace-layout">
         <!-- SIDEBAR -->
@@ -34,12 +34,12 @@
                 <a href="#" class="nav-item" data-target="chat">
                     <span class="icon">💬</span>
                     <span class="label">Chat & Comms</span>
-                    <span class="badge" id="chatBadge">3</span>
+                    <span class="badge" id="chatBadge" hidden></span>
                 </a>
                 <a href="#" class="nav-item" data-target="documents">
                     <span class="icon">✍️</span>
                     <span class="label">Documents</span>
-                    <span class="badge" id="docBadge">1</span>
+                    <span class="badge" id="docBadge" hidden></span>
                 </a>
                 <a href="#" class="nav-item" data-target="roles">
                     <span class="icon">🎭</span>
@@ -61,12 +61,12 @@
                 <a href="#" class="nav-item architect-only" data-target="command" id="commandNavItem" style="display:none;">
                     <span class="icon">🏗️</span>
                     <span class="label">Command Center</span>
-                    <span class="badge" id="commandBadge">4</span>
+                    <span class="badge" id="commandBadge" hidden></span>
                 </a>
                 <a href="#" class="nav-item" data-target="marketplace">
                     <span class="icon">🛒</span>
                     <span class="label">Roles Marketplace</span>
-                    <span class="badge" style="background:var(--green);" id="mktBadge">7</span>
+                    <span class="badge" style="background:var(--green);" id="mktBadge" hidden></span>
                 </a>
                 <a href="#" class="nav-item" data-target="shares">
                     <span class="icon">📊</span>
@@ -83,13 +83,13 @@
             </nav>
 
             <div class="sidebar-footer">
-                <div class="user-profile">
+                <button class="user-profile" id="profileBtn" type="button" aria-label="Edit my profile">
                     <div class="user-avatar" id="userAvatar">M</div>
                     <div class="user-info">
                         <div class="user-name" id="userName">Member</div>
                         <div class="user-role mono" id="userRole">Connecting...</div>
                     </div>
-                </div>
+                </button>
                 <button class="btn-logout" id="logoutBtn" aria-label="Sign Out">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 </button>
@@ -99,11 +99,13 @@
         <!-- MAIN CONTENT -->
         <main class="content-area">
             <header class="top-nav">
+                <img src="gtb-logo.png" alt="" class="mobile-logo">
                 <h2 id="pageTitle">Dashboard</h2>
                 <div class="top-actions">
                     <button class="btn-icon" id="notifToggle" aria-label="Notifications">
-                        🔔<span class="notif-dot"></span>
+                        🔔<span class="notif-dot" id="notifDot" hidden></span>
                     </button>
+                    <button class="btn-icon mobile-only" id="mobileProfileBtn" aria-label="My profile"><span id="mobileAvatar">A</span></button>
                     <!-- Notification Dropdown -->
                     <div class="notif-dropdown hidden" id="notifDropdown">
                         <div class="nd-header">Notifications <span class="mono pull-right">Enable <input type="checkbox" id="enablePush" checked></span></div>
@@ -120,98 +122,84 @@
                     <div class="welcome-banner">
                         <div class="wb-content">
                             <h3>Welcome back, <span id="dashWelcomeName" class="accent">Member</span></h3>
-                            <p>Here is your daily overview and profit distribution metrics.</p>
+                            <p id="dashSubline">Here is what needs you today.</p>
                         </div>
                         <div class="wb-stats">
-                            <div class="stat-box">
-                                <div class="stat-label mono">YTD Revenue</div>
-                                <div class="stat-value">$142,500</div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-label mono">Your Share (Est)</div>
-                                <div class="stat-value accent">$17,812</div>
-                            </div>
+                            <button class="stat-box stat-link" data-go="dashboard" data-scroll="workspacePanel">
+                                <div class="stat-label mono">My open tasks</div>
+                                <div class="stat-value" id="statTasks">–</div>
+                            </button>
+                            <button class="stat-box stat-link" data-go="documents">
+                                <div class="stat-label mono">To sign</div>
+                                <div class="stat-value accent" id="statSign">–</div>
+                            </button>
+                            <button class="stat-box stat-link" data-go="roles">
+                                <div class="stat-label mono">Members</div>
+                                <div class="stat-value" id="statMembers">–</div>
+                            </button>
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="card">
                             <div class="card-header">
-                                <h3>📈 Profit Distribution</h3>
+                                <h3>📣 Announcements</h3>
+                                <button class="btn btn-ghost btn-sm admin-only" id="newAnnBtn" style="display:none;">+ Post</button>
                             </div>
                             <div class="card-body">
-                                <div class="distribution-chart">
-                                    <!-- A pure CSS mock chart for premium feel -->
-                                    <div class="bar-wrap"><div class="bar-label mono">Q1</div><div class="bar-track"><div class="bar-fill" style="width: 75%;"></div></div><div class="bar-val mono">$42k</div></div>
-                                    <div class="bar-wrap"><div class="bar-label mono">Q2</div><div class="bar-track"><div class="bar-fill" style="width: 85%;"></div></div><div class="bar-val mono">$51k</div></div>
-                                    <div class="bar-wrap"><div class="bar-label mono">Q3</div><div class="bar-track"><div class="bar-fill" style="width: 45%;"></div></div><div class="bar-val mono">$29k</div></div>
-                                    <div class="bar-wrap"><div class="bar-label mono">Q4</div><div class="bar-track"><div class="bar-fill accent-fill" style="width: 30%;"></div></div><div class="bar-val mono">$20k (Active)</div></div>
-                                </div>
+                                <form id="annForm" class="styled-form inline-form hidden">
+                                    <div class="field"><label>TITLE</label><input type="text" id="annTitle" maxlength="140" required placeholder="e.g. Studio session moved to Friday"></div>
+                                    <div class="field"><label>DETAILS</label><textarea id="annBody" rows="3" maxlength="4000" placeholder="Optional"></textarea></div>
+                                    <label class="check-row"><input type="checkbox" id="annPinned"> Pin to top</label>
+                                    <div class="form-row-actions">
+                                        <button type="button" class="btn btn-ghost btn-sm" id="annCancel">Cancel</button>
+                                        <button type="submit" class="btn btn-primary btn-sm">Post to team</button>
+                                    </div>
+                                </form>
+                                <div class="ann-list" id="annList"><div class="empty-state">Loading…</div></div>
                             </div>
                         </div>
 
                         <div class="card">
                             <div class="card-header">
-                                <h3>⚡ Quick Actions & Pending</h3>
+                                <h3>⚡ Needs you</h3>
                             </div>
                             <div class="card-body">
-                                <ul class="action-list">
-                                    <li class="action-item" onclick="switchView('documents')">
-                                        <div class="ai-icon">✍️</div>
-                                        <div class="ai-text">
-                                            <strong>Sign Document</strong>
-                                            <span>Q4 Partner Agreement needs your signature.</span>
-                                        </div>
-                                        <div class="ai-badge red">Urgent</div>
-                                    </li>
-                                    <li class="action-item" onclick="switchView('chat')">
-                                        <div class="ai-icon">💬</div>
-                                        <div class="ai-text">
-                                            <strong>New Message</strong>
-                                            <span>The Architect mentioned you in General.</span>
-                                        </div>
-                                    </li>
+                                <ul class="action-list" id="quickActions">
+                                    <li class="empty-state">Loading…</li>
                                 </ul>
                             </div>
                         </div>
                     </div>
 
-                    <!-- ROLE WORKSPACE PANEL -->
+                    <!-- TASKS -->
                     <div class="card" style="margin-top:24px;" id="workspacePanel">
                         <div class="card-header">
                             <div>
-                                <h3>🗂️ My Workspace</h3>
-                                <span class="mono" style="font-size:11px;color:var(--muted);" id="workspaceRoleLabel">Loading your role tasks...</span>
+                                <h3>✅ Tasks</h3>
+                                <span class="mono card-sub" id="workspaceRoleLabel">Your tasks and the team board</span>
                             </div>
-                            <div style="display:flex;gap:10px;">
-                                <button class="btn btn-ghost btn-sm" id="addTaskBtn">+ Task</button>
-                                <button class="btn btn-ghost btn-sm" id="addFileBtn">📎 Pin File</button>
-                            </div>
+                            <button class="btn btn-primary btn-sm" id="addTaskBtn">+ Task</button>
                         </div>
                         <div class="card-body">
-                            <div class="workspace-split">
-                                <!-- Tasks Column -->
-                                <div class="ws-col">
-                                    <div class="ws-col-title mono">ROLE TASKS</div>
-                                    <ul class="ws-task-list" id="wsTaskList">
-                                        <!-- Injected by JS -->
-                                    </ul>
+                            <form id="taskForm" class="styled-form inline-form hidden">
+                                <div class="field"><label>TASK</label><input type="text" id="taskTitle" maxlength="200" required placeholder="What needs doing?"></div>
+                                <div class="form-grid-2">
+                                    <div class="field"><label>DUE</label><input type="date" id="taskDue"></div>
+                                    <div class="field"><label>FOR</label><select id="taskAssignee"></select></div>
                                 </div>
-                                <!-- Files Column -->
-                                <div class="ws-col">
-                                    <div class="ws-col-title mono">PINNED FILES & RESOURCES</div>
-                                    <div class="ws-file-list" id="wsFileList">
-                                        <!-- Injected by JS -->
-                                    </div>
+                                <div class="field"><label>NOTES</label><textarea id="taskNotes" rows="2" maxlength="2000" placeholder="Optional"></textarea></div>
+                                <div class="form-row-actions">
+                                    <button type="button" class="btn btn-ghost btn-sm" id="taskCancel">Cancel</button>
+                                    <button type="submit" class="btn btn-primary btn-sm">Add task</button>
                                 </div>
-                                <!-- Reminders Column -->
-                                <div class="ws-col">
-                                    <div class="ws-col-title mono">⏰ UPCOMING REMINDERS</div>
-                                    <div class="ws-reminder-list" id="wsReminderList">
-                                        <!-- Injected by JS -->
-                                    </div>
-                                </div>
+                            </form>
+                            <div class="seg" id="taskFilter" role="tablist">
+                                <button class="seg-btn active" data-filter="mine">Mine</button>
+                                <button class="seg-btn" data-filter="team">Team</button>
+                                <button class="seg-btn" data-filter="done">Done</button>
                             </div>
+                            <ul class="ws-task-list" id="wsTaskList"><li class="empty-state">Loading…</li></ul>
                         </div>
                     </div>
 
@@ -222,29 +210,25 @@
                     <div class="chat-container">
                         <div class="chat-sidebar">
                             <div class="cs-header">Channels</div>
-                            <ul class="chat-channels">
-                                <li class="channel active"># general</li>
-                                <li class="channel"># profit-discussions</li>
-                                <li class="channel"># creative-sync</li>
-                            </ul>
-                            <div class="cs-header mt-4">Direct Messages</div>
-                            <ul class="chat-dms" id="dmList">
-                                <li class="dm-user"><span class="status-dot online"></span> The Architect</li>
-                                <li class="dm-user"><span class="status-dot offline"></span> The Visionary</li>
+                            <ul class="chat-channels" id="chatChannels">
+                                <li class="channel active" data-channel="general"># general</li>
+                                <li class="channel" data-channel="creative-sync"># creative-sync</li>
+                                <li class="channel" data-channel="profit-discussions"># profit-discussions</li>
+                                <li class="channel" data-channel="wins"># wins</li>
                             </ul>
                         </div>
                         <div class="chat-main">
                             <div class="chat-header">
-                                <h3># general</h3>
-                                <div class="mono text-muted">Company-wide announcements and chat</div>
+                                <h3 id="chatTitle"># general</h3>
+                                <div class="mono text-muted" id="chatSub">Team-wide chat. Everyone in GTB sees this.</div>
                             </div>
                             <div class="chat-messages" id="chatArea">
-                                <!-- Messages injected by JS -->
+                                <div class="empty-state">Loading messages…</div>
                             </div>
                             <div class="chat-input-area">
                                 <form id="chatForm">
-                                    <input type="text" id="chatInput" placeholder="Send a message to #general..." autocomplete="off" required>
-                                    <button type="submit" class="btn btn-primary">Send ↗</button>
+                                    <input type="text" id="chatInput" placeholder="Message #general" autocomplete="off" maxlength="2000" required>
+                                    <button type="submit" class="btn btn-primary" aria-label="Send">Send ↗</button>
                                 </form>
                             </div>
                         </div>
@@ -266,10 +250,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3>📑 Electronic Documents &amp; Contracts</h3>
-                                <div style="display:flex;gap:8px;">
-                                    <button class="btn btn-ghost btn-sm" id="genPdfBtn">⬇️ Generate PDF</button>
-                                    <button class="btn btn-primary btn-sm" id="uploadDocBtn">+ Upload</button>
-                                </div>
+                                <span class="mono card-sub">Read, sign once, download a PDF</span>
                             </div>
                             <div class="card-body">
                                 <div class="doc-list" id="docList">
@@ -443,6 +424,7 @@
 
                 <!-- AUTOMATIONS & TOOLS VIEW -->
                 <div id="view-tools" class="view">
+                    <p class="sample-note">⚠ Requests sent here are not saved yet. For now, post them in Chat or ask an admin for a task.</p>
                     <div class="grid-2">
                         <div class="card">
                             <div class="card-header">
@@ -484,6 +466,7 @@
 
                 <!-- WORK ETHICS & WELLNESS VIEW -->
                 <div id="view-ethics" class="view">
+                    <p class="sample-note">⚠ The ethics log stays on this device for now.</p>
                     <div class="grid-2">
                         <div class="card">
                             <div class="card-header">
@@ -535,6 +518,7 @@
 
                 <!-- LEADERSHIP & SOPs VIEW -->
                 <div id="view-leadership" class="view">
+                    <p class="sample-note">⚠ Sample content: SOPs and KPIs are placeholders for now.</p>
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(34, 212, 122, 0.1) 0%, rgba(6, 6, 9, 0) 100%);">
                         <div class="wb-content">
                             <h3>Director Command,<br> <span class="accent">Operations Overview</span></h3>
@@ -575,21 +559,21 @@
                     <!-- Top stats bar -->
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(124,111,255,0.12) 0%, rgba(6,6,9,0) 100%); margin-bottom: 24px;">
                         <div class="wb-content">
-                            <h3>🏗️ Command Center<br><span class="accent">Architect & COO Panel</span></h3>
-                            <p>Review and action all member requests. Pull live team data and approve offers.</p>
+                            <h3>🏗️ Command Center <br><span class="accent">Architect & COO Panel</span></h3>
+                            <p>Role applications, profile change requests and the team at a glance. <a href="admin.html" class="accent">Add members &amp; approve profile changes →</a></p>
                         </div>
                         <div class="wb-stats">
                             <div class="stat-box">
-                                <div class="stat-label mono">Pending Requests</div>
-                                <div class="stat-value" style="color:var(--yellow)" id="cmdPendingCount">4</div>
+                                <div class="stat-label mono">Requests</div>
+                                <div class="stat-value" style="color:var(--yellow)" id="cmdPendingCount">–</div>
                             </div>
                             <div class="stat-box">
-                                <div class="stat-label mono">System Uptime</div>
-                                <div class="stat-value" style="color:var(--green)">99.8%</div>
+                                <div class="stat-label mono">Open tasks</div>
+                                <div class="stat-value" style="color:var(--green)" id="cmdOpenTasks">–</div>
                             </div>
                             <div class="stat-box">
-                                <div class="stat-label mono">Total Approved</div>
-                                <div class="stat-value">18</div>
+                                <div class="stat-label mono">Members</div>
+                                <div class="stat-value" id="cmdMembers">–</div>
                             </div>
                         </div>
                     </div>
@@ -598,8 +582,8 @@
                         <!-- REQUESTS QUEUE -->
                         <div class="card">
                             <div class="card-header">
-                                <h3>📥 Member Requests Queue</h3>
-                                <span class="mono" style="font-size:11px;color:var(--muted);">Approve or decline below</span>
+                                <h3>📥 Requests</h3>
+                                <span class="mono card-sub">Role applications &amp; profile changes</span>
                             </div>
                             <div class="card-body">
                                 <ul class="action-list" id="requestQueue">
@@ -611,7 +595,7 @@
                         <!-- TEAM DATA FETCH -->
                         <div class="card">
                             <div class="card-header">
-                                <h3>📊 Team Data Snapshot</h3>
+                                <h3>📊 Team snapshot</h3>
                                 <button class="btn btn-ghost btn-sm" id="refreshTeamData">↻ Refresh</button>
                             </div>
                             <div class="card-body" id="teamDataPanel">
@@ -761,6 +745,7 @@
 
                 <!-- ══ TREASURY & INVESTMENTS ══ -->
                 <div id="view-treasury" class="view">
+                    <p class="sample-note">⚠ Sample figures: contributions and investments are not connected to real records yet.</p>
 
                     <!-- Stats Banner -->
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(251,191,36,0.1) 0%, rgba(34,212,122,0.05) 100%);">
@@ -1022,6 +1007,7 @@
 
                 <!-- ══ SHARES & EQUITY VIEW ══ -->
                 <div id="view-shares" class="view">
+                    <p class="sample-note">⚠ Sample figures: shares and equity are not connected to real records yet.</p>
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(251,191,36,0.10) 0%, rgba(124,111,255,0.05) 100%);">
                         <div class="wb-content">
                             <h3>📊 Shares &amp; <span class="accent">Equity</span></h3>
@@ -1206,40 +1192,55 @@
         </main>
     </div>
 
-    <!-- GTB ASSISTANT OVERLAY -->
-    <div id="gtbAssistant" class="assistant-overlay hidden">
-        <div class="assistant-card">
-            <div class="assistant-header">
-                <div class="assistant-avatar">
-                    <div class="av-ring"></div>
-                    <span class="av-emoji">🤖</span>
-                </div>
-                <div class="assistant-title">
-                    <strong>GTB Assistant</strong>
-                    <span class="mono" id="assistantTime"></span>
-                </div>
-                <button class="assist-close" id="assistantClose">✕</button>
-            </div>
-            <div class="assistant-body">
-                <p class="assistant-greeting" id="assistantGreeting"></p>
-                <div class="assistant-tasks" id="assistantTasks">
-                    <!-- Injected by JS -->
-                </div>
-            </div>
-            <div class="assistant-footer">
-                <button class="btn btn-ghost btn-sm" id="assistantSnooze">⏰ Snooze 2hrs</button>
-                <button class="btn btn-primary btn-sm" id="assistantDismiss">Got it, working on it →</button>
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Main">
+        <a href="#dashboard" class="bn-item active" data-target="dashboard"><span class="bn-ico">🏠</span><span>Home</span></a>
+        <a href="#chat" class="bn-item" data-target="chat"><span class="bn-ico">💬</span><span>Chat</span><span class="bn-badge" id="bnChatBadge" hidden></span></a>
+        <a href="#documents" class="bn-item" data-target="documents"><span class="bn-ico">✍️</span><span>Docs</span><span class="bn-badge" id="bnDocBadge" hidden></span></a>
+        <a href="#roles" class="bn-item" data-target="roles"><span class="bn-ico">👥</span><span>Team</span></a>
+        <button class="bn-item" id="bnMore" type="button"><span class="bn-ico">☰</span><span>More</span></button>
+    </nav>
+
+    <!-- MOBILE "MORE" SHEET -->
+    <div class="sheet-backdrop hidden" id="moreSheet">
+        <div class="sheet" role="dialog" aria-label="All sections">
+            <div class="sheet-handle"></div>
+            <div class="sheet-grid" id="moreGrid"><!-- filled from the sidebar by JS --></div>
+            <div class="sheet-foot">
+                <button class="btn btn-ghost" id="sheetProfile" type="button">👤 My profile</button>
+                <button class="btn btn-ghost" id="sheetLogout" type="button">↩ Sign out</button>
             </div>
         </div>
     </div>
 
-    <!-- Floating trigger button -->
-    <button class="assistant-fab" id="assistantFab" title="GTB Assistant">
-        <span>🤖</span>
-        <span class="fab-notif" id="fabNotif"></span>
-    </button>
+    <!-- MY PROFILE MODAL -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>👤 My profile</h3>
+            <p class="text-muted" style="font-size:12px;margin:6px 0 16px;">This is what the team sees in the directory. Role and admin rights are set by an admin.</p>
+            <form id="profileForm" class="styled-form">
+                <div class="form-grid-2">
+                    <div class="field"><label>DISPLAY NAME</label><input type="text" id="pfName" maxlength="60" required></div>
+                    <div class="field"><label>EMOJI</label><input type="text" id="pfEmoji" maxlength="8" placeholder="🎬"></div>
+                </div>
+                <div class="field"><label>WHAT YOU DO</label><input type="text" id="pfTags" maxlength="120" placeholder="Videographer · Editor"></div>
+                <div class="field"><label>BIO</label><textarea id="pfBio" rows="3" maxlength="500"></textarea></div>
+                <div class="form-grid-2">
+                    <div class="field"><label>INSTAGRAM</label><input type="url" id="pfInstagram" placeholder="https://instagram.com/…"></div>
+                    <div class="field"><label>TIKTOK</label><input type="url" id="pfTiktok" placeholder="https://tiktok.com/@…"></div>
+                    <div class="field"><label>YOUTUBE</label><input type="url" id="pfYoutube" placeholder="https://youtube.com/@…"></div>
+                    <div class="field"><label>GITHUB / PORTFOLIO</label><input type="url" id="pfGithub" placeholder="https://…"></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="pfCancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div id="toast"></div>
     <script src="workspace.js"></script>
+    <script src="intranet-live.js"></script>
 </body>
 </html>

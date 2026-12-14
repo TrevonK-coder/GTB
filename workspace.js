@@ -38,28 +38,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('userName').textContent = currentMember.title;
         document.getElementById('dashWelcomeName').textContent = currentMember.title;
         document.getElementById('userRole').textContent = currentMember.role.replace('-', ' ').toUpperCase();
-        document.getElementById('userAvatar').textContent = currentMember.title.charAt(4) || 'M';
+        document.getElementById('userAvatar').textContent = (currentMember.title.replace(/^the\s+/i, '').charAt(0) || 'M').toUpperCase();
         
-        loadDirectory();
-        loadChatMock();
-        loadDocsMock();
-        // The following functions do not exist yet, leave commented out
-        // loadDocumentSystem();
-        // loadSharesModule();
-        // loadTemplatesModule();
-        // loadLeadershipView();
-        // loadMarketplace();
-        // loadTreasury();
-        // loadWorkspace();
-        // initAssistant();
+        // Each module loads on its own, so one failing section never blanks the rest.
+        const safe = (fn) => { try { fn(); } catch (e) { console.error('[GTB] module failed:', fn.name, e); } };
+        safe(loadDocumentSystem);
+        safe(loadSharesModule);
+        safe(loadTemplatesModule);
+        safe(loadLeadershipView);
+        safe(loadMarketplace);
+        safe(loadTreasury);
+        // Live data (chat, tasks, announcements, signatures, profile, mobile nav) lives in intranet-live.js.
 
         // Admin-only: show Command Center (the database enforces admin rights; this only shows the menu)
         if (currentMember.isAdmin) {
             const cmdNav = document.getElementById('commandNavItem');
             if (cmdNav) cmdNav.style.display = 'flex';
-            // loadCommandCenter();
-            // loadPerformanceRankings();
+            safe(loadCommandCenter);
+            safe(loadPerformanceRankings);
         }
+        if (window.gtbLiveInit) window.gtbLiveInit(currentMember);
     } else {
         document.getElementById('userName').textContent = "Unknown User";
     }
@@ -223,152 +221,7 @@ function setupActions() {
         });
     }
 
-    const confirmSignBtn = document.getElementById('confirmSign');
-    if (confirmSignBtn) {
-        confirmSignBtn.addEventListener('click', () => {
-            const typeVal = document.getElementById('sigInput')?.value?.trim();
-            const canvas = document.getElementById('sigCanvas');
-            const hasDrawing = canvas && !isBlankCanvas(canvas);
-            if (!typeVal && !hasDrawing) {
-                alert('Please draw or type your signature to continue.');
-                return;
-            }
-            const sigName = typeVal || currentMember?.title || 'Member';
-            showToast('✅ Document signed by ' + sigName);
-            document.getElementById('signModal').classList.add('hidden');
-            const activeDoc = document.querySelector('.btn-sm[onclick*="' + window.activeDocId + '"]');
-            if (activeDoc) {
-                activeDoc.textContent = 'Signed ✓';
-                activeDoc.classList.remove('btn-primary');
-                activeDoc.classList.add('btn-ghost');
-                activeDoc.disabled = true;
-                const badge = document.getElementById('docBadge');
-                if (badge) badge.style.display = 'none';
-            }
-        });
-    }
-
-    // Chat Form
-    const chatForm = document.getElementById('chatForm');
-    if (chatForm) {
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const input = document.getElementById('chatInput');
-            const msg = input.value.trim();
-            if(!msg) return;
-            
-            addChatMessage({
-                author: currentMember ? currentMember.title : 'Me',
-                text: msg,
-                time: "Just now",
-                own: true
-            });
-            input.value = '';
-        });
-    }
-}
-
-// Data Loaders
-async function loadDirectory() {
-    const grid = document.getElementById('directoryGrid');
-    if (!grid) return;
-    
-    const roleMapping = {
-        'polymath': { em: '🎙️', desc: 'Narrates the GTB story. Journalism, Art, Production.', kpi: 'Content Pipeline, Press Releases' },
-        'performer': { em: '🎭', desc: 'Frontend Engagement and On-Screen presence.', kpi: 'User Engagement, UI/UX conversions' },
-        'visionary': { em: '🎬', desc: 'Cinematic aesthetics and high-performance visual logic.', kpi: 'Video Assets, Visual Branding' },
-        'specialist': { em: '💊', desc: 'Medical accuracy, Physical output, Health protocols.', kpi: 'Team Wellness, Health Data Models' },
-        'gastronomist': { em: '🍽️', desc: 'Performance nutrition and culinary arts.', kpi: 'Nutrition Plans, Catering Management' },
-        'architect': { em: '🏗️', desc: 'Heavy-duty backend, system security, AI protocols.', kpi: 'Uptime, API Latency, Cloud Costs' },
-        'artist': { em: '🎵', desc: 'Sonic pulse, Experimental soundscapes, Creative Direction.', kpi: 'Audio Assets, Branding Identity' },
-        'engineer': { em: '⚙️', desc: 'Rapid deployment, Scaling digital properties.', kpi: 'Build Times, Deployment Frequency' }
-    };
-
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const { data: rows } = sb ? await sb.from('members').select('id, display_name, role').order('display_name') : { data: [] };
-    let html = '';
-    (rows || []).map(r => ({ role: esc(r.role || r.id), title: esc(r.display_name || r.id) })).forEach(m => {
-        const d = roleMapping[m.role] || { em: '👤', desc: 'Collective Member', kpi: 'General duties' };
-        html += `
-            <div class="dir-card">
-                <div class="dir-emoji">${d.em}</div>
-                <div class="dir-title">${m.title}</div>
-                <div class="dir-role">${m.role.replace('-',' ')}</div>
-                <div class="dir-desc">${d.desc}</div>
-                <div class="dir-kpi"><strong>Core KPIs:</strong> ${d.kpi}</div>
-            </div>
-        `;
-    });
-    grid.innerHTML = html;
-}
-
-function loadChatMock() {
-    addChatMessage({author: "The Architect", time: "09:14 AM", text: "Morning team. I've deployed the new database schema for the automations portal. Please verify your endpoints.", own: false});
-    addChatMessage({author: "The Performer", time: "09:22 AM", text: "Looks good on the frontend side. No broken components.", own: false});
-    addChatMessage({author: "The Specialist", time: "10:05 AM", text: "Reminder: Fill out the hydration tracker today.", own: false});
-}
-
-function addChatMessage({author, time, text, own}) {
-    const area = document.getElementById('chatArea');
-    if(!area) return;
-    
-    const div = document.createElement('div');
-    div.className = `msg ${own ? 'own' : ''}`;
-    
-    div.innerHTML = `
-        ${!own ? `<div class="msg-avatar">${author.charAt(4)||'M'}</div>` : ''}
-        <div class="msg-content">
-            <div class="msg-meta">
-                <span class="msg-author">${author}</span>
-                <span class="msg-time">${time}</span>
-            </div>
-            <div class="msg-text">${text}</div>
-        </div>
-        ${own ? `<div class="msg-avatar">Me</div>` : ''}
-    `;
-    area.appendChild(div);
-    area.scrollTop = area.scrollHeight;
-}
-
-window.openSigPad = function(docId, title) {
-    window.activeDocId = docId;
-    document.getElementById('signModalTitle').textContent = `Sign: ${title}`;
-    document.getElementById('signModal').classList.remove('hidden');
-    document.getElementById('sigInput').focus();
-};
-
-function loadDocsMock() {
-    const list = document.getElementById('docList');
-    if(!list) return;
-    
-    const docs = [
-        { id: 'd1', title: 'Q4 Profit Distribution Agreement', date: 'Dec 15, 2025', status: 'pending' },
-        { id: 'd2', title: 'NDA - external partner GladToBe Merch', date: 'Nov 20, 2025', status: 'signed' },
-        { id: 'd3', title: 'Software Architecture Compliance', date: 'Oct 05, 2025', status: 'signed' }
-    ];
-    
-    let html = '';
-    docs.forEach(d => {
-        const isPending = d.status === 'pending';
-        html += `
-            <div class="doc-item">
-                <div class="doc-info">
-                    <span class="doc-icon">${isPending ? '📄' : '✅'}</span>
-                    <div class="doc-meta">
-                        <span class="doc-title">${d.title}</span>
-                        <span class="doc-date">Sent: ${d.date}</span>
-                    </div>
-                </div>
-                <div class="doc-actions">
-                    <button class="btn btn-ghost btn-sm">Preview PDF</button>
-                    ${isPending ? 
-                        `<button class="btn btn-primary btn-sm" onclick="openSigPad('${d.id}', '${d.title}')">Sign Now</button>` : 
-                        `<button class="btn btn-ghost btn-sm" disabled>Signed</button>`}
-                </div>
-            </div>
-        `;
-    });
-    list.innerHTML = html;
+    // Signing and chat are handled in initSignatureCanvas() and intranet-live.js.
 }
 
 function loadLeadershipView() {
@@ -464,95 +317,11 @@ function loadLeadershipView() {
 // ARCHITECT COMMAND CENTER
 // ════════════════════════════════════
 function loadCommandCenter() {
-    const mockRequests = [
-        { id: 'r1', member: 'The Performer', type: 'Expense', detail: 'Adobe Creative Cloud subscription — $55/mo', status: 'pending' },
-        { id: 'r2', member: 'The Gastronomist', type: 'Leave', detail: '3-day leave: Mar 15–17 for catering event', status: 'pending' },
-        { id: 'r3', member: 'The Visionary', type: 'Resource', detail: 'RODE Wireless GO II microphone — $299', status: 'pending' },
-        { id: 'r4', member: 'The Specialist', type: 'Expense', detail: 'Medical conference registration — $120', status: 'pending' },
-    ];
-
-    const queue = document.getElementById('requestQueue');
-    if (!queue) return;
-
-    function renderQueue(requests) {
-        const pending = requests.filter(r => r.status === 'pending');
-        const decided = requests.filter(r => r.status !== 'pending');
-        const badge = document.getElementById('commandBadge');
-        const countEl = document.getElementById('cmdPendingCount');
-        if (badge) badge.textContent = pending.length;
-        if (countEl) countEl.textContent = pending.length;
-
-        const all = [...pending, ...decided];
-        queue.innerHTML = all.map(r => {
-            const isPending = r.status === 'pending';
-            const sColor = r.status === 'approved' ? 'var(--green)' : r.status === 'declined' ? 'var(--red)' : 'var(--yellow)';
-            const icon = r.type === 'Expense' ? '💳' : r.type === 'Leave' ? '📅' : '📦';
-            return `<li class="action-item" style="flex-direction:column;align-items:flex-start;gap:12px;">
-                <div style="display:flex;align-items:center;gap:12px;width:100%;">
-                    <div class="ai-icon">${icon}</div>
-                    <div class="ai-text" style="flex:1;">
-                        <strong>${r.member}</strong>
-                        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;margin:0 8px;">${r.type}</span>
-                        <span>${r.detail}</span>
-                    </div>
-                    <span style="font-family:'DM Mono',monospace;font-size:10px;color:${sColor};border:1px solid ${sColor};padding:3px 10px;border-radius:8px;opacity:0.85;">${r.status.toUpperCase()}</span>
-                </div>
-                ${isPending ? `<div style="display:flex;gap:10px;align-self:flex-end;">
-                    <button class="btn btn-sm" style="border-color:var(--green);color:var(--green);background:rgba(34,212,122,0.07);" onclick="decideRequest('${r.id}','approved')">✓ Approve</button>
-                    <button class="btn btn-sm" style="border-color:var(--red);color:var(--red);background:rgba(255,92,92,0.07);" onclick="decideRequest('${r.id}','declined')">✕ Decline</button>
-                </div>` : ''}
-            </li>`;
-        }).join('');
-    }
-
-    renderQueue(mockRequests);
-
-    window.decideRequest = function(id, decision) {
-        const req = mockRequests.find(r => r.id === id);
-        if (!req) return;
-        req.status = decision;
-        renderQueue(mockRequests);
-        const t = document.getElementById('toast');
-        if (t) {
-            t.textContent = `✓ Request from ${req.member} ${decision}.`;
-            t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 3000);
-        }
-    };
-
-    // Team Data Snapshot
-    const teamPanel = document.getElementById('teamDataPanel');
-    if (teamPanel) {
-        const members = [
-            {em:'🏗️', name:'The Architect'}, {em:'🎭', name:'The Performer'}, {em:'🎬', name:'The Visionary'},
-            {em:'💊', name:'The Specialist'}, {em:'🍽️', name:'The Gastronomist'}, {em:'🎙️', name:'The Polymath'},
-            {em:'🎵', name:'The Artist'}, {em:'⚙️', name:'The Engineer'}
-        ];
-        teamPanel.innerHTML = `<div class="doc-list">${members.map((m, i) => {
-            const submitted = i % 2 === 0;
-            const color = submitted ? 'var(--green)' : 'var(--yellow)';
-            const border = submitted ? 'rgba(34,212,122,0.3)' : 'rgba(251,191,36,0.3)';
-            return `<div class="doc-item">
-                <div class="doc-info">
-                    <span style="font-size:20px;min-width:28px;">${m.em}</span>
-                    <div class="doc-meta">
-                        <span class="doc-title">${m.name}</span>
-                        <span class="doc-date">KPI submitted: ${submitted ? 'Today' : 'Pending'}</span>
-                    </div>
-                </div>
-                <span style="font-family:'DM Mono',monospace;font-size:10px;color:${color};border:1px solid ${border};padding:3px 10px;border-radius:8px;">${submitted ? 'SUBMITTED' : 'PENDING'}</span>
-            </div>`;
-        }).join('')}</div>`;
-
-        document.getElementById('refreshTeamData').addEventListener('click', () => {
-            teamPanel.innerHTML = '<p class="mono" style="color:var(--muted);font-size:12px;padding:8px;">Fetching latest team data...</p>';
-            setTimeout(() => loadCommandCenter(), 1200);
-        });
-    }
-
+    // The request queue, team snapshot and counts are live (intranet-live.js). Offers below are still sample data.
     // Offers & Partnerships
     const offers = document.getElementById('offersList');
     if (offers) {
+        offers.insertAdjacentHTML('beforebegin', '<p class="sample-note">Sample offers: not connected to real data yet.</p>');
         const mockOffers = [
             { company: 'Nairobi Fashion Week 2026', detail: 'Official media & content team. 3-day shoot.', val: '$2,400' },
             { company: 'Gym Nation Kenya', detail: 'Wellness content sponsorship with The Specialist.', val: '$800/mo' },
@@ -1565,6 +1334,9 @@ function renderDocList() {
 window.openDocViewer = function(docId) {
     const doc = GTB_DOCS.find(d => d.id === docId);
     if (!doc) return;
+    window.activeDocId = docId;
+    sigStrokes = [];
+    if (window.gtbLiveDocOpened) window.gtbLiveDocOpened(doc);
     document.getElementById('signModalTitle').textContent = doc.title;
     document.getElementById('docPreviewArea').innerHTML = doc.content;
     document.getElementById('signModal').classList.remove('hidden');
@@ -1751,20 +1523,27 @@ function initSignatureCanvas() {
         if (preview) preview.textContent = e.target.value;
     });
 
-    // Confirm signing
-    document.getElementById('confirmSign')?.addEventListener('click', () => {
+    // Confirm signing: saved to the database by intranet-live.js (one signature per member per document)
+    document.getElementById('confirmSign')?.addEventListener('click', async (e) => {
         const hasDrawnSig = sigStrokes.length > 0;
         const typedSig = document.getElementById('sigInput')?.value?.trim();
-        if (!hasDrawnSig && !typedSig) {
-            showToast('⚠ Please draw or type your signature to proceed.');
+        const typedMode = document.getElementById('sigTypePanel')?.style.display !== 'none';
+        if (typedMode ? !typedSig : !hasDrawnSig) {
+            showToast(typedMode ? '⚠ Type your full name to sign.' : '⚠ Draw your signature to sign.');
             return;
         }
-        const title = document.getElementById('signModalTitle')?.textContent;
-        showToast(`✅ "${title}" signed & certified!`);
-        document.getElementById('signModal').classList.add('hidden');
-        // Mark document as signed in the registry
-        const doc = GTB_DOCS.find(d => d.title === title);
-        if (doc) { doc.status = 'signed'; renderDocList(); }
+        const doc = GTB_DOCS.find(d => d.id === window.activeDocId);
+        if (!doc || !window.gtbLiveSign) return;
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        const ok = await window.gtbLiveSign(doc, typedMode
+            ? { method: 'typed', name: typedSig }
+            : { method: 'drawn', name: typedSig || currentMember?.title || '', image: canvas.toDataURL('image/png') });
+        btn.disabled = false;
+        if (ok) {
+            sigStrokes = [];
+            document.getElementById('signModal').classList.add('hidden');
+        }
     });
 }
 
