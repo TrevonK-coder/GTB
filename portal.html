@@ -663,14 +663,8 @@
     <div class="toast" id="toast"></div>
 
     <script>
-        // ── Init Supabase ──
-        let sb;
-        try {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            console.log('Supabase client initialized OK');
-        } catch (e) {
-            console.error('Supabase init failed:', e);
-        }
+        // ── Supabase client (shared helper in supabase-config.js) ──
+        const sb = gtbClient();
 
         let currentUser = null;
         let currentMember = null;
@@ -705,33 +699,12 @@
             errEl.style.display = 'none';
 
             try {
-                const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-                if (error) {
-                    // If user doesn't exist yet, sign them up
-                    if (error.message.includes('Invalid login')) {
-                        const { data: signUpData, error: signUpError } = await sb.auth.signUp({ email, password: pass });
-                        if (signUpError) throw signUpError;
-                        
-                        if (signUpData.session) {
-                            // Email confirmation is OFF in Supabase, we get a session immediately
-                            currentUser = signUpData.user;
-                        } else {
-                            // Email confirmation is ON, session is null until confirmed
-                            showToast('Account created! Check your email to confirm, then sign in again.');
-                            btn.disabled = false;
-                            btn.textContent = 'Sign In →';
-                            return;
-                        }
-                    } else {
-                        throw error;
-                    }
-                } else {
-                    currentUser = data.user;
-                }
+                const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+                if (error) throw new Error(/invalid/i.test(error.message) ? 'That email and password do not match.' : error.message);
 
-                // Find member role by email
-                currentMember = MEMBER_ACCOUNTS.find(m => m.email === email);
-                if (!currentMember) { throw new Error('Email not recognized as a GTB member.'); }
+                currentMember = await gtbCurrentMember();
+                if (!currentMember) { await sb.auth.signOut(); throw new Error(GTB_NOT_MEMBER); }
+                currentUser = currentMember.user;
 
                 await loadDashboard();
             } catch (err) {
@@ -749,25 +722,8 @@
             document.getElementById('navRole').textContent = currentMember.title;
             document.getElementById('dashName').textContent = currentMember.title;
 
-            // Load member data from Supabase
-            const { data, error } = await sb
-                .from('members')
-                .select('*')
-                .eq('id', currentMember.role)
-                .single();
-
-            if (error || !data) {
-                // Seed from defaults
-                currentData = { ...DEFAULT_MEMBERS[currentMember.role] };
-                // Try to insert into Supabase
-                await sb.from('members').upsert({
-                    id: currentMember.role,
-                    ...currentData,
-                    user_id: currentUser.id
-                });
-            } else {
-                currentData = data;
-            }
+            // Member data comes from the signed-in member's own row
+            currentData = currentMember.row;
 
             renderProfile();
             loadMyRequests();
@@ -783,7 +739,7 @@
                 { key: 'tiktok', icon: '🎵', label: 'TikTok' },
                 { key: 'youtube', icon: '▶', label: 'YouTube' },
             ];
-            if (currentMember.role === 'architect') {
+            if (currentMember.isAdmin) {
                 fields.push({ key: 'github', icon: '💻', label: 'GitHub' });
                 fields.push({ key: 'cv', icon: '📄', label: 'CV' });
             }
@@ -903,7 +859,7 @@ RULES:
 
             try {
                 const { error } = await sb.from('pending_changes').insert({
-                    member_id: currentMember.role,
+                    member_id: currentMember.id,
                     member_title: currentMember.title,
                     current_data: currentData,
                     proposed: proposedData,
@@ -929,7 +885,7 @@ RULES:
             const { data, error } = await sb
                 .from('pending_changes')
                 .select('*')
-                .eq('member_id', currentMember.role)
+                .eq('member_id', currentMember.id)
                 .order('created_at', { ascending: false })
                 .limit(10);
 
@@ -971,9 +927,8 @@ RULES:
                 if (!sb) { console.warn('Supabase client not available'); return; }
                 const { data: { session } } = await sb.auth.getSession();
                 if (session) {
-                    currentUser = session.user;
-                    currentMember = MEMBER_ACCOUNTS.find(m => m.email === session.user.email);
-                    if (currentMember) await loadDashboard();
+                    currentMember = await gtbCurrentMember();
+                    if (currentMember) { currentUser = currentMember.user; await loadDashboard(); }
                 }
             } catch (e) {
                 console.warn('Auto-login check failed:', e.message);

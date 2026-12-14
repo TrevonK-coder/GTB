@@ -1,5 +1,7 @@
 -- GTB Collective — Supabase Database Setup
 -- Run this in the Supabase SQL Editor (supabase.com → project → SQL Editor)
+-- NOTE (2026-12-14): run migrations/2026-12-14-auth-and-rls.sql after this file. It replaces the open policies below
+-- with member/admin rules and links members to Supabase Auth accounts by email.
 
 -- ═══════════════════════════════════════════════════
 -- 1. MEMBERS TABLE

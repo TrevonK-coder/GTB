@@ -600,11 +600,11 @@
     <div class="container" id="adminLogin">
         <div class="login-wrap">
             <h1>Admin <span>Panel</span></h1>
-            <p class="sub">The Architect access only</p>
+            <p class="sub">GTB admins only</p>
             <div class="login-box">
                 <div class="field">
                     <label>EMAIL</label>
-                    <input type="email" id="loginEmail" placeholder="architect@gtb.co.ke">
+                    <input type="email" id="loginEmail" placeholder="you@example.com">
                 </div>
                 <div class="field">
                     <label>PASSWORD</label>
@@ -646,6 +646,18 @@
         </div>
 
         <div id="requestsList"></div>
+
+        <div class="dash-header" style="margin-top:48px;">
+            <h2>Add a <span>member</span></h2>
+            <div class="sub">They create an account with a Glad To Build invite, then sign in here with the same email and get this profile.</div>
+        </div>
+        <div class="login-box" style="max-width:520px;">
+            <div class="field"><label>EMAIL</label><input type="email" id="newEmail" placeholder="them@example.com"></div>
+            <div class="field"><label>HANDLE (short id, e.g. performer)</label><input id="newId" placeholder="performer"></div>
+            <div class="field"><label>TITLE</label><input id="newTitle" placeholder="The Performer"></div>
+            <button class="btn btn-accent login-btn" onclick="addMember()">Add member →</button>
+            <div class="login-error" id="addError"></div>
+        </div>
     </div>
 
     <!-- Reject Note Modal -->
@@ -663,13 +675,7 @@
     <div class="toast" id="toast"></div>
 
     <script>
-        let sb;
-        try {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            console.log('Supabase admin client initialized OK');
-        } catch (e) {
-            console.error('Supabase init failed:', e);
-        }
+        const sb = gtbClient();
         let currentFilter = 'pending';
         let allRequests = [];
         let rejectingId = null;
@@ -689,37 +695,35 @@
 
             if (!email || !pass) { errEl.textContent = 'Enter email and password.'; errEl.style.display = 'block'; return; }
 
-            // Check admin
-            const admin = MEMBER_ACCOUNTS.find(m => m.email === email && m.isAdmin);
-            if (!admin) { errEl.textContent = 'Admin access only.'; errEl.style.display = 'block'; return; }
-
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span> Signing in...';
             errEl.style.display = 'none';
 
             try {
-                const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-                if (error) {
-                    if (error.message.includes('Invalid login')) {
-                        const { data: signUpData, error: sErr } = await sb.auth.signUp({ email, password: pass });
-                        if (sErr) throw sErr;
-                        
-                        if (signUpData.session) {
-                            // Email confirmation is OFF
-                        } else {
-                            showToast('Account created — check email to confirm, then sign in again.'); 
-                            btn.disabled = false; 
-                            btn.textContent = 'Sign In →'; 
-                            return;
-                        }
-                    } else { throw error; }
-                }
+                const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+                if (error) throw new Error(/invalid/i.test(error.message) ? 'That email and password do not match.' : error.message);
+                const me = await gtbCurrentMember();
+                if (!me || !me.isAdmin) { await sb.auth.signOut(); throw new Error(me ? 'Admin access only.' : GTB_NOT_MEMBER); }
                 showAdmin();
             } catch (err) {
                 errEl.textContent = err.message || 'Login failed.';
                 errEl.style.display = 'block';
                 btn.disabled = false; btn.textContent = 'Sign In →';
             }
+        }
+
+        // ── Add member (admin) ──
+        async function addMember() {
+            const errEl = document.getElementById('addError');
+            const email = document.getElementById('newEmail').value.trim().toLowerCase();
+            const id = document.getElementById('newId').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+            const title = document.getElementById('newTitle').value.trim();
+            const show = (t, ok) => { errEl.textContent = t; errEl.style.display = 'block'; errEl.style.color = ok ? '#9fe6b8' : ''; };
+            if (!email || !id || !title) return show('Fill in email, handle and title.');
+            const { error } = await sb.from('members').insert({ id, email, display_name: title, role: id });
+            if (error) return show(/duplicate|unique/i.test(error.message) ? 'That handle or email is already a member.' : error.message);
+            ['newEmail', 'newId', 'newTitle'].forEach(f => document.getElementById(f).value = '');
+            show(`Added ${title}. They get access the first time they sign in with ${email}.`, true);
         }
 
         function showAdmin() {
@@ -818,20 +822,11 @@
             const req = allRequests.find(r => r.id === id);
             if (!req) return;
 
-            // Apply changes to members table
-            const { error: updateErr } = await sb
-                .from('members')
-                .update(req.proposed)
-                .eq('id', req.member_id);
-
-            if (updateErr) {
-                // If member doesn't exist yet, upsert
-                await sb.from('members').upsert({
-                    id: req.member_id,
-                    ...DEFAULT_MEMBERS[req.member_id],
-                    ...req.proposed
-                });
-            }
+            // Apply only profile fields; role, admin rights and account links are never changed by a request.
+            const PROFILE = ['display_name', 'emoji', 'tags', 'bio', 'instagram', 'tiktok', 'youtube', 'github', 'cv'];
+            const patch = Object.fromEntries(Object.entries(req.proposed || {}).filter(([k]) => PROFILE.includes(k)));
+            const { error: updateErr } = await sb.from('members').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', req.member_id);
+            if (updateErr) { showToast('Could not apply: ' + updateErr.message); return; }
 
             // Mark as approved
             await sb.from('pending_changes').update({ status: 'approved' }).eq('id', id);
@@ -872,8 +867,8 @@
                 if (!sb) { console.warn('Supabase client not available'); return; }
                 const { data: { session } } = await sb.auth.getSession();
                 if (session) {
-                    const admin = MEMBER_ACCOUNTS.find(m => m.email === session.user.email && m.isAdmin);
-                    if (admin) showAdmin();
+                    const me = await gtbCurrentMember();
+                    if (me && me.isAdmin) showAdmin();
                 }
             } catch (e) {
                 console.warn('Auto-login check failed:', e.message);

@@ -61,7 +61,7 @@
             
             <div class="field">
                 <label>EMAIL</label>
-                <input type="email" id="loginEmail" placeholder="member@gtb.co.ke" autocomplete="email">
+                <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
             </div>
             <div class="field">
                 <label>PASSWORD</label>
@@ -69,6 +69,7 @@
             </div>
             <button class="btn btn-primary login-btn" id="loginBtn">Authenticate →</button>
             <div class="login-error" id="loginError"></div>
+            <p class="sub" style="margin-top:14px;font-size:12px;">Invite only. New here? <a href="https://studio.gladtobuild.tech/?join" style="color:inherit">Create your account</a>, then ask the Architect to add you. Forgot your password? <a href="https://gladtobuild.tech/" style="color:inherit">Reset it here</a>.</p>
         </div>
     </div>
 
@@ -77,52 +78,30 @@
     <script src="main.js"></script>
     
     <script>
-        // Inline Login Logic (Bypassing Supabase for immediate demo access)
-        document.addEventListener('DOMContentLoaded', () => {
-            // session check
-            const savedUser = localStorage.getItem('gtb_user');
-            if (savedUser) {
-                window.location.href = 'index.html';
-                return;
-            }
+        // Sign in with Supabase Auth, then check the account is on the GTB member list.
+        document.addEventListener('DOMContentLoaded', async () => {
+            localStorage.removeItem('gtb_user'); // old browser-only session, no longer used
+            const errEl = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+            const fail = msg => { errEl.textContent = msg; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Authenticate →'; };
 
-            document.getElementById('loginBtn').addEventListener('click', () => {
+            if (await gtbCurrentMember()) { window.location.href = 'index.html'; return; }
+
+            const go = async () => {
                 const email = document.getElementById('loginEmail').value.trim().toLowerCase();
                 const pass = document.getElementById('loginPass').value;
-                const errEl = document.getElementById('loginError');
-                const btn = document.getElementById('loginBtn');
-
-                if (!email || !pass) {
-                    errEl.textContent = 'Please enter email and password.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-
-                // Validate against local known members
-                const knownMember = MEMBER_ACCOUNTS.find(m => m.email.toLowerCase() === email);
-                if (!knownMember) {
-                    errEl.textContent = 'Email not recognized as a GTB member.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-
-                if (knownMember.password !== pass) {
-                    errEl.textContent = 'Invalid credentials. Hint: use GTB[role]2026!';
-                    errEl.style.display = 'block';
-                    return;
-                }
-
-                // Success
-                btn.disabled = true;
-                btn.textContent = 'Authenticating...';
-                errEl.style.display = 'none';
-
-                // Save session locally and redirect
-                localStorage.setItem('gtb_user', JSON.stringify(knownMember));
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 500);
-            });
+                if (!email || !pass) return fail('Please enter email and password.');
+                const sb = gtbClient();
+                if (!sb) return fail('Sign-in could not load. Check your connection and try again.');
+                btn.disabled = true; btn.textContent = 'Authenticating...'; errEl.style.display = 'none';
+                const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+                if (error) return fail(/invalid/i.test(error.message) ? 'That email and password do not match.' : /rate|many/i.test(error.message) ? 'Too many tries. Wait a minute and try again.' : error.message);
+                const member = await gtbCurrentMember();
+                if (!member) { await sb.auth.signOut(); return fail(GTB_NOT_MEMBER); }
+                window.location.href = 'index.html';
+            };
+            btn.addEventListener('click', go);
+            document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
         });
     </script>
 </body>

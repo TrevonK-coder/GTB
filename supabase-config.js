@@ -5,18 +5,38 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 function getGroqKey() { return localStorage.getItem('gtb_groq_key') || ''; }
 function setGroqKey(key) { localStorage.setItem('gtb_groq_key', key); }
 
-// ── Member Credentials (default passwords — members should change on first login)
-const MEMBER_ACCOUNTS = [
-    { email: 'polymath@gtb.co.ke', password: 'GTBpolymath2026!', role: 'polymath', title: 'The Polymath' },
-    { email: 'performer@gtb.co.ke', password: 'GTBperformer2026!', role: 'performer', title: 'The Performer' },
-    { email: 'visionary@gtb.co.ke', password: 'GTBvisionary2026!', role: 'visionary', title: 'The Visionary' },
-    { email: 'specialist@gtb.co.ke', password: 'GTBspecialist2026!', role: 'specialist', title: 'The Specialist' },
-    { email: 'gastronomist@gtb.co.ke', password: 'GTBgastronomist2026!', role: 'gastronomist', title: 'The Gastronomist' },
-    { email: 'architect@gtb.co.ke', password: 'GTBarchitect2026!', role: 'architect', title: 'The Architect', isAdmin: true },
-    { email: 'artist@gtb.co.ke', password: 'GTBartist2026!', role: 'artist', title: 'The Artist', isAdmin: true },
-    { email: 'artist2@gtb.co.ke', password: 'GTBartist22026!', role: 'artist2', title: 'The Artist II' },
-    { email: 'engineer@gtb.co.ke', password: 'GTBengineer2026!', role: 'engineer', title: 'The Engineer' },
-];
+// ── Sign-in ───────────────────────────────────────────
+// Accounts live in Supabase Auth (shared with the Glad To Build sign-in). No passwords in this file.
+// Who is a GTB member, their role and admin rights live in the `members` table, guarded by RLS
+// (see migrations/). The browser only decides what to show; the database decides what is allowed.
+let _gtbClient = null;
+function gtbClient() {
+    if (!_gtbClient && window.supabase) _gtbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return _gtbClient;
+}
+
+// The signed-in person's member row, or null when signed out / not on the member list.
+// First links an unclaimed member row whose email matches the account (set up by an admin).
+async function gtbCurrentMember() {
+    const sb = gtbClient();
+    if (!sb) return null;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return null;
+    await sb.rpc('gtb_claim_member');
+    const { data } = await sb.from('members').select('*').eq('user_id', session.user.id).maybeSingle();
+    if (!data) return null;
+    return {
+        id: data.id,
+        email: session.user.email,
+        role: data.role || data.id,
+        title: data.display_name || data.id,
+        isAdmin: data.is_admin === true,
+        row: data,
+        user: session.user
+    };
+}
+
+const GTB_NOT_MEMBER = 'This account is not on the GTB member list yet. Ask the Architect to add your email.';
 
 // ── Default Member Data ─────────────────────────────────
 const DEFAULT_MEMBERS = {
