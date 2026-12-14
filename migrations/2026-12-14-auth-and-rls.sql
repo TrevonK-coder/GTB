@@ -64,6 +64,8 @@ begin
 end $$;
 
 revoke all on function public.gtb_claim_member() from public, anon;
+revoke execute on function public.gtb_is_member(), public.gtb_is_admin(), public.gtb_member_id() from public, anon;
+grant execute on function public.gtb_is_member(), public.gtb_is_admin(), public.gtb_member_id() to authenticated;
 grant execute on function public.gtb_claim_member() to authenticated;
 
 -- Members may edit their own profile, but only an admin may change id, role, admin rights, email or the link.
@@ -86,6 +88,7 @@ end $$;
 drop trigger if exists gtb_guard_member on public.members;
 create trigger gtb_guard_member before update on public.members
   for each row execute function public.gtb_guard_member();
+revoke execute on function public.gtb_guard_member() from public, anon, authenticated;
 
 -- ── policies ─────────────────────────────────────────────
 alter table public.members           enable row level security;
