@@ -47,8 +47,8 @@
                     <span class="label">Directory & Roles</span>
                 </a>
                 <a href="#" class="nav-item" data-target="tools">
-                    <span class="icon">⚡</span>
-                    <span class="label">Automations</span>
+                    <span class="icon">📋</span>
+                    <span class="label">Requests</span>
                 </a>
                 <a href="#" class="nav-item" data-target="ethics">
                     <span class="icon">🧘</span>
@@ -425,41 +425,38 @@
 
                 <!-- AUTOMATIONS & TOOLS VIEW -->
                 <div id="view-tools" class="view">
-                    <p class="sample-note">⚠ Requests sent here are not saved yet. For now, post them in Chat or ask an admin for a task.</p>
                     <div class="grid-2">
                         <div class="card">
-                            <div class="card-header">
-                                <h3>📋 Submit Request (Leave / Expense)</h3>
-                            </div>
+                            <div class="card-header"><h3>📋 Make a request</h3></div>
                             <div class="card-body">
                                 <form id="toolForm" class="styled-form">
                                     <div class="field">
-                                        <label>REQUEST TYPE</label>
+                                        <label>TYPE</label>
                                         <select id="reqType">
-                                            <option value="expense">Expense Reimbursement</option>
-                                            <option value="leave">Time Off / Leave</option>
-                                            <option value="resource">Resource Requisition</option>
+                                            <option value="expense">Expense reimbursement</option>
+                                            <option value="leave">Time off / leave</option>
+                                            <option value="resource">Resource / equipment</option>
                                         </select>
                                     </div>
                                     <div class="field">
                                         <label>DETAILS</label>
-                                        <textarea rows="3" placeholder="Provide necessary specifics..." required></textarea>
+                                        <textarea id="reqDetails" rows="3" maxlength="2000" placeholder="What, when, and why" required></textarea>
                                     </div>
-                                    <div class="field">
-                                        <label>AMOUNT (IF EXPENSE) $</label>
-                                        <input type="number" placeholder="0.00">
+                                    <div class="field" id="reqAmountField">
+                                        <label>AMOUNT (KES)</label>
+                                        <input type="number" id="reqAmount" min="1" step="1" inputmode="numeric" placeholder="0">
                                     </div>
-                                    <button type="submit" class="btn btn-primary w-full mt-2">Submit Request</button>
+                                    <button type="submit" class="btn btn-primary w-full mt-2">Send to admins</button>
                                 </form>
                             </div>
                         </div>
-                        
+
                         <div class="card">
                             <div class="card-header">
-                                <h3>Pending Requests</h3>
+                                <h3 id="reqListTitle">My requests</h3>
                             </div>
                             <div class="card-body">
-                                <div class="empty-state mono">No active requests.</div>
+                                <ul class="action-list" id="reqList"><li class="empty-state">Loading…</li></ul>
                             </div>
                         </div>
                     </div>
@@ -744,420 +741,257 @@
                     </div>
                 </div>
 
-                <!-- ══ TREASURY & INVESTMENTS ══ -->
+                <!-- ══ TREASURY ══ (live: intranet-money.js) -->
                 <div id="view-treasury" class="view">
-                    <p class="sample-note">⚠ Sample figures: contributions and investments are not connected to real records yet.</p>
-
-                    <!-- Stats Banner -->
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(251,191,36,0.1) 0%, rgba(34,212,122,0.05) 100%);">
                         <div class="wb-content">
                             <h3>🏦 GTB <span class="accent">Treasury</span></h3>
-                            <p>Monthly contributions, fundraisers, event planning, and collective investment strategies.</p>
+                            <p>Contributions, fundraisers and investments. Members record a payment, an admin confirms it.</p>
                         </div>
                         <div class="wb-stats">
-                            <div class="stat-box" style="border-color:rgba(34,212,122,0.3);">
-                                <div class="stat-label mono">Treasury Balance</div>
-                                <div class="stat-value" style="color:var(--green)" id="treasuryBalance">KES 0</div>
-                            </div>
-                            <div class="stat-box" style="border-color:rgba(251,191,36,0.2);">
-                                <div class="stat-label mono">Members Paid</div>
-                                <div class="stat-value" style="color:var(--yellow)" id="membersPaidCount">0/8</div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-label mono">Invested (Total)</div>
-                                <div class="stat-value accent" id="totalInvested">KES 0</div>
-                            </div>
+                            <div class="stat-box"><div class="stat-label mono">Balance</div><div class="stat-value" style="color:var(--green)" id="treasuryBalance">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">Paid this month</div><div class="stat-value" style="color:var(--yellow)" id="membersPaidCount">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">Invested</div><div class="stat-value accent" id="totalInvested">–</div></div>
                         </div>
                     </div>
 
                     <div class="grid-2">
-
-                        <!-- MONTHLY CONTRIBUTION TRACKER -->
                         <div class="card">
                             <div class="card-header">
-                                <h3>💳 Monthly Contributions (3,000 KES)</h3>
-                                <span class="mono" style="font-size:11px;color:var(--muted);" id="contribMonth"></span>
+                                <div><h3>💳 Monthly contributions</h3><span class="mono card-sub" id="contribMonth"></span></div>
+                                <button class="btn btn-primary btn-sm" id="payContribBtn" type="button">Record my payment</button>
                             </div>
-                            <div class="card-body">
-                                <div class="doc-list" id="contributionList">
-                                    <!-- Injected by JS -->
-                                </div>
-                                <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-                                    <span class="mono" style="font-size:12px;color:var(--muted);">My contribution status:</span>
-                                    <button class="btn btn-primary btn-sm" id="payContribBtn">💸 Pay 3,000 KES</button>
-                                </div>
-                            </div>
+                            <div class="card-body"><div class="doc-list" id="contributionList"><div class="empty-state">Loading…</div></div></div>
                         </div>
 
-                        <!-- FUNDRAISERS -->
                         <div class="card">
                             <div class="card-header">
-                                <h3>🎉 Fundraisers & Events</h3>
-                                <button class="btn btn-ghost btn-sm" id="newFundraiserBtn">+ New</button>
+                                <h3>📱 How to pay</h3>
+                                <button class="btn btn-ghost btn-sm admin-only" id="editPayInfoBtn" type="button" style="display:none;">Edit</button>
                             </div>
                             <div class="card-body">
-                                <div class="doc-list" id="fundraiserList">
-                                    <!-- Injected by JS -->
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- INVESTMENT STRATEGIES -->
-                    <div class="card" style="margin-top:24px;">
-                        <div class="card-header">
-                            <h3>📈 Investment Strategies & Plans</h3>
-                            <button class="btn btn-ghost btn-sm" id="proposeInvestBtn">+ Propose</button>
-                        </div>
-                        <div class="card-body">
-                            <div class="invest-grid" id="investGrid">
-                                <!-- Injected by JS -->
+                                <div class="pay-info" id="payInfo"><div class="empty-state">Loading…</div></div>
+                                <ol class="pay-steps">
+                                    <li>Pay with M-Pesa using the details above.</li>
+                                    <li>Tap <strong>Record a payment</strong> and paste the M-Pesa code from the SMS.</li>
+                                    <li>An admin checks it and marks it confirmed. It then counts in the treasury.</li>
+                                </ol>
+                                <button class="btn btn-primary w-full" id="recordPayBtn" type="button">Record a payment</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- MONEY RETENTION RULES -->
                     <div class="card" style="margin-top:24px;">
                         <div class="card-header">
-                            <h3>🛡️ Financial Rules & Agreements</h3>
+                            <h3>🎉 Fundraisers &amp; events</h3>
+                            <button class="btn btn-ghost btn-sm admin-only" id="newFundraiserBtn" type="button" style="display:none;">+ New</button>
                         </div>
+                        <div class="card-body"><div class="doc-list" id="fundraiserList"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header">
+                            <div><h3>📈 Investments</h3><span class="mono card-sub">Anyone can propose. Members vote. Admins decide.</span></div>
+                            <button class="btn btn-ghost btn-sm" data-propose-invest type="button">+ Propose</button>
+                        </div>
+                        <div class="card-body"><div class="invest-grid" id="investGrid"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header">
+                            <h3>📜 Ledger</h3>
+                            <div class="hdr-actions">
+                                <div class="seg seg-sm" id="ledgerFilter">
+                                    <button class="seg-btn active" data-filter="all" type="button">All</button>
+                                    <button class="seg-btn" data-filter="pending" type="button">Pending</button>
+                                    <button class="seg-btn" data-filter="mine" type="button">Mine</button>
+                                </div>
+                                <button class="btn btn-ghost btn-sm admin-only" id="adminEntryBtn" type="button" style="display:none;">+ Entry</button>
+                            </div>
+                        </div>
+                        <div class="card-body"><div class="ledger-list" id="ledgerList"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header"><h3>🛡️ Financial rules</h3></div>
                         <div class="card-body">
                             <div class="rules-list">
-                                <div class="rule-item"><span class="rule-num">01</span><div><strong>Monthly Contribution</strong><p>Every member contributes KES 3,000 by the 5th of each month. Late payments incur a KES 300 penalty.</p></div></div>
+                                <div class="rule-item"><span class="rule-num">01</span><div><strong>Monthly Contribution</strong><p>Every member contributes the monthly amount by the 5th of each month. Late payments incur a KES 300 penalty.</p></div></div>
                                 <div class="rule-item"><span class="rule-num">02</span><div><strong>Investment Lock-In</strong><p>All collective investments require a minimum 60-day lock-in period before withdrawal discussions.</p></div></div>
                                 <div class="rule-item"><span class="rule-num">03</span><div><strong>Event Reserve</strong><p>15% of the treasury balance is reserved for events and emergencies. Not accessible for investments.</p></div></div>
-                                <div class="rule-item"><span class="rule-num">04</span><div><strong>Profit Sharing</strong><p>Investment returns are distributed equally (12.5% per member) quarterly, after reinvesting 20% back into the pool.</p></div></div>
+                                <div class="rule-item"><span class="rule-num">04</span><div><strong>Profit Sharing</strong><p>Investment returns are distributed equally per member quarterly, after reinvesting 20% back into the pool.</p></div></div>
                                 <div class="rule-item"><span class="rule-num">05</span><div><strong>Exit Clause</strong><p>A departing member forfeits their investment share for the current quarter. Past returns are retained.</p></div></div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- M-PESA PAYMENT PANEL -->
-                    <div class="card" style="margin-top:24px;">
-                        <div class="card-header">
-                            <h3>📱 M-Pesa Payments</h3>
-                            <span class="mono" style="font-size:11px;color:var(--green);">LIVE • Safaricom</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="mpesa-panel">
-                                <!-- Paybill Card -->
-                                <div class="mpesa-paybill-card">
-                                    <div class="mpb-logo">📳 M-Pesa</div>
-                                    <div class="mpb-label">GTB COLLECTIVE PAYBILL</div>
-                                    <div class="mpb-number">522522</div>
-                                    <div class="mpb-account-hint">Account No: <strong>GTB-[Your Name]</strong></div>
-                                    <div class="mpb-divider"></div>
-                                    <div class="mpb-label">OR TILL NUMBER (BUY GOODS)</div>
-                                    <div class="mpb-number" style="font-size:28px;">5312847</div>
-                                </div>
-
-                                <!-- Quick-Pay Tiles -->
-                                <div class="mpesa-quick">
-                                    <div class="mpq-title mono">QUICK PAY</div>
-                                    <div class="mpq-grid">
-                                        <button class="mpq-tile" onclick="openMpesa('Monthly Contribution','3000','GTB-Monthly')">
-                                            <span>💳</span>
-                                            <strong>Monthly Contribution</strong>
-                                            <span class="mpq-amount">KES 3,000</span>
-                                        </button>
-                                        <button class="mpq-tile" onclick="openMpesa('Annual Meetup Fund','2000','GTB-Meetup')">
-                                            <span>🎉</span>
-                                            <strong>Annual Meetup Fund</strong>
-                                            <span class="mpq-amount">KES 2,000</span>
-                                        </button>
-                                        <button class="mpq-tile" onclick="openMpesa('Equipment Fund','1000','GTB-Equipment')">
-                                            <span>📷</span>
-                                            <strong>Equipment Fund</strong>
-                                            <span class="mpq-amount">KES 1,000</span>
-                                        </button>
-                                        <button class="mpq-tile" onclick="openMpesa('Custom Amount','','GTB-General')">
-                                            <span>➕</span>
-                                            <strong>Custom Amount</strong>
-                                            <span class="mpq-amount">Enter amount</span>
-                                        </button>
-                                    </div>
-                                    <button class="btn btn-primary w-full" style="margin-top:16px;" onclick="openMpesa('','','')">📱 Send M-Pesa STK Push</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- TRANSACTION HISTORY -->
-                    <div class="card" style="margin-top:24px;">
-                        <div class="card-header">
-                            <h3>📜 Transaction History</h3>
-                            <button class="btn btn-ghost btn-sm" id="refreshTxBtn">↻ Refresh</button>
-                        </div>
-                        <div class="card-body" style="padding:0;">
-                            <div class="tx-table-wrap">
-                                <table class="tx-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Date</th>
-                                            <th>Member</th>
-                                            <th>Reference</th>
-                                            <th>Purpose</th>
-                                            <th>Amount</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="txTableBody">
-                                        <!-- Injected by JS -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
 
-                <!-- Fundraiser / Invest Modals -->
+                <!-- Treasury + Shares modals -->
+                <div id="ledgerModal" class="modal hidden">
+                    <div class="modal-content">
+                        <h3 id="ledgerModalTitle">Record a payment</h3>
+                        <p class="text-muted modal-sub" id="ledgerModalSub">After you pay with M-Pesa, add the code from the SMS. An admin will confirm it.</p>
+                        <form id="ledgerForm" class="styled-form">
+                            <div class="field admin-entry"><label>MEMBER</label><select id="lgMember"></select></div>
+                            <div class="field"><label>FOR</label><select id="lgPurpose"></select></div>
+                            <div class="form-grid-2">
+                                <div class="field"><label>AMOUNT (KES)</label><input type="number" id="lgAmount" min="1" step="1" inputmode="numeric" required></div>
+                                <div class="field" id="lgPeriodField"><label>MONTH</label><input type="month" id="lgPeriod"></div>
+                            </div>
+                            <div class="field"><label>M-PESA CODE</label><input type="text" id="lgRef" maxlength="40" autocapitalize="characters" placeholder="e.g. SLK4H7XYZQ"></div>
+                            <div class="field"><label>NOTE</label><input type="text" id="lgNote" maxlength="500" placeholder="Optional"></div>
+                            <label class="check-row admin-entry"><input type="checkbox" id="lgConfirmed" checked> Mark as confirmed</label>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary" id="lgSubmit">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <div id="fundraiserModal" class="modal hidden">
                     <div class="modal-content">
-                        <h3>New Fundraiser</h3>
-                        <div class="styled-form">
-                            <div class="field"><label>FUNDRAISER NAME</label><input type="text" id="frName" placeholder="e.g. GTB Pop-Up Event 2026"></div>
-                            <div class="field"><label>TARGET AMOUNT (KES)</label><input type="number" id="frTarget" placeholder="e.g. 50000"></div>
-                            <div class="field"><label>DEADLINE</label><input type="date" id="frDeadline"></div>
-                            <div class="field"><label>DESCRIPTION</label><textarea id="frDesc" rows="2" placeholder="What will this fund be used for?"></textarea></div>
-                        </div>
-                        <div class="modal-actions">
-                            <button class="btn btn-ghost" onclick="document.getElementById('fundraiserModal').classList.add('hidden')">Cancel</button>
-                            <button class="btn btn-primary" id="saveFundraiserBtn">Create Fundraiser</button>
-                        </div>
+                        <h3>New fundraiser</h3>
+                        <form id="fundraiserForm" class="styled-form">
+                            <div class="field"><label>NAME</label><input type="text" id="frName" maxlength="120" required placeholder="e.g. GTB Pop-Up Event"></div>
+                            <div class="form-grid-2">
+                                <div class="field"><label>TARGET (KES)</label><input type="number" id="frTarget" min="1" inputmode="numeric" required></div>
+                                <div class="field"><label>DEADLINE</label><input type="date" id="frDeadline"></div>
+                            </div>
+                            <div class="field"><label>WHAT IT IS FOR</label><textarea id="frDesc" rows="2" maxlength="1000"></textarea></div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary">Create</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
                 <div id="investModal" class="modal hidden">
                     <div class="modal-content">
-                        <h3>Propose Investment</h3>
-                        <div class="styled-form">
-                            <div class="field"><label>INVESTMENT NAME</label><input type="text" id="invName" placeholder="e.g. Treasury Bill T-Bills 91-day"></div>
-                            <div class="field"><label>AMOUNT TO INVEST (KES)</label><input type="number" id="invAmount" placeholder="e.g. 20000"></div>
-                            <div class="field"><label>EXPECTED ROI</label><input type="text" id="invROI" placeholder="e.g. 12% per annum"></div>
-                            <div class="field"><label>STRATEGY / RATIONALE</label><textarea id="invRationale" rows="2" placeholder="Why is this a good investment for GTB?"></textarea></div>
-                        </div>
-                        <div class="modal-actions">
-                            <button class="btn btn-ghost" onclick="document.getElementById('investModal').classList.add('hidden')">Cancel</button>
-                            <button class="btn btn-primary" id="saveInvestBtn">Submit Proposal</button>
-                        </div>
+                        <h3>Propose an investment</h3>
+                        <form id="investForm" class="styled-form">
+                            <div class="field"><label>NAME</label><input type="text" id="invName" maxlength="120" required placeholder="e.g. Treasury Bills 91-day"></div>
+                            <div class="form-grid-2">
+                                <div class="field"><label>VEHICLE</label>
+                                    <select id="invVehicle"><option>Treasury Bills</option><option>Money Market Fund</option><option>SACCO</option><option>Merch / Inventory</option><option>Equipment</option><option>Real estate</option><option>Other</option></select>
+                                </div>
+                                <div class="field"><label>AMOUNT (KES)</label><input type="number" id="invAmount" min="1" inputmode="numeric" required></div>
+                                <div class="field"><label>EXPECTED RETURN</label><input type="text" id="invROI" maxlength="60" placeholder="e.g. 14.5% a year"></div>
+                                <div class="field"><label>HORIZON</label><input type="text" id="invHorizon" maxlength="60" placeholder="e.g. 91 days"></div>
+                            </div>
+                            <div class="field"><label>WHY</label><textarea id="invRationale" rows="2" maxlength="1500"></textarea></div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary">Submit for a vote</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
-                <!-- M-PESA STK PUSH MODAL -->
-                <div id="mpesaModal" class="modal hidden">
-                    <div class="modal-content" style="max-width:440px;">
-                        <!-- Step 1: Form -->
-                        <div id="mpStep1">
-                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-                                <span style="font-size:32px;">📱</span>
-                                <div>
-                                    <h3 style="margin-bottom:4px;">M-Pesa Payment</h3>
-                                    <p class="mono" style="font-size:11px;color:var(--muted);">Paybill: <strong style="color:var(--green);">522522</strong></p>
-                                </div>
+                <div id="payInfoModal" class="modal hidden">
+                    <div class="modal-content">
+                        <h3>How members pay</h3>
+                        <form id="payInfoForm" class="styled-form">
+                            <div class="form-grid-2">
+                                <div class="field"><label>MONTHLY AMOUNT (KES)</label><input type="number" id="piAmount" min="1" inputmode="numeric" required></div>
+                                <div class="field"><label>DUE DAY OF MONTH</label><input type="number" id="piDueDay" min="1" max="28" inputmode="numeric"></div>
                             </div>
-                            <div class="styled-form">
-                                <div class="field">
-                                    <label>SAFARICOM PHONE NUMBER</label>
-                                    <input type="tel" id="mpPhone" placeholder="e.g. 0712345678" maxlength="10">
-                                </div>
-                                <div class="field">
-                                    <label>AMOUNT (KES)</label>
-                                    <input type="number" id="mpAmount" placeholder="e.g. 3000" min="1">
-                                </div>
-                                <div class="field">
-                                    <label>ACCOUNT NUMBER / REFERENCE</label>
-                                    <input type="text" id="mpAccount" placeholder="e.g. GTB-Architect">
-                                </div>
-                                <div class="field">
-                                    <label>PURPOSE</label>
-                                    <select id="mpPurpose">
-                                        <option value="Monthly Contribution">Monthly Contribution</option>
-                                        <option value="Fundraiser">Fundraiser Contribution</option>
-                                        <option value="Investment">Investment Pool</option>
-                                        <option value="Site Costs">Site Costs</option>
-                                        <option value="Other">Other</option>
-                                    </select>
-                                </div>
+                            <div class="field"><label>PAYMENT DETAILS (shown to members)</label><textarea id="piText" rows="4" maxlength="1000" placeholder="e.g. Paybill 123456, account GTB-YourName"></textarea></div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="holdingModal" class="modal hidden">
+                    <div class="modal-content">
+                        <h3>Shareholding</h3>
+                        <form id="holdingForm" class="styled-form">
+                            <div class="field"><label>MEMBER</label><select id="hdMember" required></select></div>
+                            <div class="form-grid-2">
+                                <div class="field"><label>TYPE</label><select id="hdType"><option>Founder</option><option>Member</option><option>Investor</option></select></div>
+                                <div class="field"><label>SHARES</label><input type="number" id="hdShares" min="0" step="1" inputmode="numeric" required></div>
+                                <div class="field"><label>VOTING</label><select id="hdVoting"><option>Full</option><option>Standard</option><option>None</option></select></div>
+                                <div class="field"><label>VESTING</label><input type="text" id="hdVesting" maxlength="80" placeholder="e.g. Fully vested"></div>
                             </div>
                             <div class="modal-actions">
-                                <button class="btn btn-ghost" onclick="document.getElementById('mpesaModal').classList.add('hidden')">Cancel</button>
-                                <button class="btn btn-primary" id="sendStkBtn">📱 Send STK Push</button>
+                                <button type="button" class="btn btn-ghost" id="hdDelete" style="margin-right:auto;color:var(--red);">Remove</button>
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
                             </div>
-                        </div>
-
-                        <!-- Step 2: Waiting for payment -->
-                        <div id="mpStep2" style="display:none;text-align:center;padding:20px 0;">
-                            <div class="stk-spinner">⧗</div>
-                            <h3 style="margin:16px 0 8px;">STK Push Sent!</h3>
-                            <p style="color:var(--muted);font-size:13px;line-height:1.6;">Check your phone <strong id="mpPhoneDisplay"></strong> for the M-Pesa prompt. Enter your M-Pesa PIN to complete the payment.</p>
-                            <div class="stk-timer" id="stkTimer">Waiting... 60s</div>
-                            <button class="btn btn-ghost btn-sm" style="margin-top:16px;" id="stkCancelWait">Cancel</button>
-                        </div>
-
-                        <!-- Step 3: Success -->
-                        <div id="mpStep3" style="display:none;text-align:center;padding:20px 0;">
-                            <div style="font-size:48px;margin-bottom:16px;">✅</div>
-                            <h3 style="margin-bottom:8px;">Payment Confirmed!</h3>
-                            <p class="mono" style="font-size:12px;color:var(--green);" id="mpConfirmMsg"></p>
-                            <button class="btn btn-primary" style="margin-top:20px;" onclick="document.getElementById('mpesaModal').classList.add('hidden');resetMpesa();">Done</button>
-                        </div>
+                        </form>
                     </div>
                 </div>
 
-                <!-- ══ SHARES & EQUITY VIEW ══ -->
+                <div id="sharesSetupModal" class="modal hidden">
+                    <div class="modal-content">
+                        <h3>Company setup</h3>
+                        <form id="sharesSetupForm" class="styled-form">
+                            <div class="field"><label>AUTHORISED SHARES</label><input type="number" id="ssAuthorized" min="1" step="1" inputmode="numeric" required></div>
+                            <div class="field"><label>REGISTRATION STEPS (one per line, add " | done" or " | now")</label><textarea id="ssSteps" rows="5" maxlength="1000"></textarea></div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ══ SHARES & EQUITY ══ (live: intranet-money.js) -->
                 <div id="view-shares" class="view">
-                    <p class="sample-note">⚠ Sample figures: shares and equity are not connected to real records yet.</p>
-                    <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(251,191,36,0.10) 0%, rgba(124,111,255,0.05) 100%);">
+                    <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(124,111,255,0.12) 0%, rgba(6,6,9,0) 100%);">
                         <div class="wb-content">
                             <h3>📊 Shares &amp; <span class="accent">Equity</span></h3>
-                            <p>Company ownership structure, personal investment portfolios, and strategy tools.</p>
+                            <p>Who owns what, where registration stands, and your own money in GTB.</p>
                         </div>
-                        <div class="wb-stats" id="sharesStats">
-                            <!-- Injected by JS -->
+                        <div class="wb-stats">
+                            <div class="stat-box"><div class="stat-label mono">Authorised</div><div class="stat-value" id="shAuthorized">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">Issued</div><div class="stat-value" id="shIssued">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">My stake</div><div class="stat-value accent" id="shMine">–</div></div>
                         </div>
                     </div>
 
-                    <!-- Company Registration Status -->
                     <div class="card" style="margin-bottom:24px;">
                         <div class="card-header">
-                            <h3>🏛️ Company Registration</h3>
-                            <span class="mono" style="font-size:11px;background:rgba(251,191,36,0.12);color:var(--yellow);padding:3px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.25);">IN PROGRESS</span>
+                            <h3>🏛️ Company registration</h3>
+                            <button class="btn btn-ghost btn-sm admin-only" id="sharesSetupBtn" type="button" style="display:none;">Edit</button>
                         </div>
-                        <div class="card-body">
-                            <div class="reg-timeline" id="regTimeline">
-                                <!-- Injected by JS -->
-                            </div>
-                        </div>
+                        <div class="card-body"><div class="reg-timeline" id="regTimeline"></div></div>
                     </div>
 
-                    <div class="grid-2" style="margin-bottom:24px;">
-                        <!-- Equity Breakdown -->
+                    <div class="grid-2">
                         <div class="card">
-                            <div class="card-header">
-                                <h3>🥧 Equity Distribution</h3>
-                                <button class="btn btn-ghost btn-sm" id="viewCapTableBtn">📋 Full Cap Table</button>
-                            </div>
+                            <div class="card-header"><h3>🥧 Who owns GTB</h3></div>
                             <div class="card-body">
                                 <div class="equity-chart-wrap">
                                     <canvas id="equityCanvas" width="220" height="220"></canvas>
-                                    <div class="equity-legend" id="equityLegend">
-                                        <!-- Injected by JS -->
-                                    </div>
+                                    <div class="equity-legend" id="equityLegend"></div>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- My Share Summary -->
                         <div class="card">
-                            <div class="card-header">
-                                <h3>💼 My Shareholding</h3>
-                                <span class="mono" style="font-size:11px;color:var(--muted);" id="myShareRole">Loading...</span>
-                            </div>
-                            <div class="card-body">
-                                <div id="myShareCard">
-                                    <!-- Injected by JS -->
-                                </div>
-                            </div>
+                            <div class="card-header"><h3>💼 My money in GTB</h3></div>
+                            <div class="card-body" id="myMoney"><div class="empty-state">Loading…</div></div>
                         </div>
                     </div>
 
-                    <!-- Full Capitalization Table -->
-                    <div class="card" style="margin-bottom:24px;">
+                    <div class="card" style="margin-top:24px;">
                         <div class="card-header">
-                            <h3>📋 Capitalization Table</h3>
-                            <button class="btn btn-ghost btn-sm" id="exportCapTableBtn">⬇️ Export PDF</button>
+                            <h3>📋 Cap table</h3>
+                            <button class="btn btn-ghost btn-sm admin-only" id="addHoldingBtn" type="button" style="display:none;">+ Holder</button>
                         </div>
-                        <div class="card-body" style="padding:0;">
-                            <div class="tx-table-wrap">
-                                <table class="tx-table" id="capTable">
-                                    <thead>
-                                        <tr>
-                                            <th>Member</th>
-                                            <th>Type</th>
-                                            <th>Shares</th>
-                                            <th>% Ownership</th>
-                                            <th>Investment Value</th>
-                                            <th>Voting Rights</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="capTableBody">
-                                        <!-- Injected by JS -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                        <div class="card-body"><div class="cap-list" id="capList"><div class="empty-state">Loading…</div></div></div>
                     </div>
 
-                    <!-- Personal Investment Portfolio -->
-                    <div class="card" style="margin-bottom:24px;">
+                    <div class="card" style="margin-top:24px;">
                         <div class="card-header">
-                            <h3>📈 Personal Investment Portfolio</h3>
-                            <button class="btn btn-primary btn-sm" id="addPersonalInvestBtn">+ Add Investment</button>
+                            <div><h3>🧠 Investment votes</h3><span class="mono card-sub">The same proposals as in Treasury</span></div>
+                            <button class="btn btn-ghost btn-sm" data-propose-invest type="button">+ Propose</button>
                         </div>
-                        <div class="card-body">
-                            <div class="portfolio-stats" id="portfolioStats">
-                                <!-- Injected by JS -->
-                            </div>
-                            <div class="invest-grid" id="personalInvestGrid" style="margin-top:20px;">
-                                <!-- Injected by JS -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Investment Strategy Builder -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>🧠 Investment Strategy Builder</h3>
-                            <span class="mono" style="font-size:11px;color:var(--accent);">COLLECTIVE</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="strategy-grid" id="strategyGrid">
-                                <!-- Injected by JS -->
-                            </div>
-                            <div class="card" style="margin-top:24px;background:rgba(124,111,255,0.04);border-color:rgba(124,111,255,0.2);">
-                                <div class="card-header">
-                                    <h3 style="font-size:13px;">➕ Propose New Strategy</h3>
-                                </div>
-                                <div class="card-body">
-                                    <div class="styled-form">
-                                        <div class="field"><label>STRATEGY NAME</label><input type="text" id="stratName" placeholder="e.g. Treasury Bills — 91 Day"></div>
-                                        <div class="grid-2" style="gap:12px;">
-                                            <div class="field"><label>VEHICLE</label>
-                                                <select id="stratVehicle">
-                                                    <option>Kenya T-Bills</option>
-                                                    <option>Money Market Fund</option>
-                                                    <option>Real Estate (REIT)</option>
-                                                    <option>Nairobi Stock Exchange</option>
-                                                    <option>SACCO Savings</option>
-                                                    <option>Forex Trading</option>
-                                                    <option>Crypto (BTC/ETH)</option>
-                                                    <option>Business Venture</option>
-                                                    <option>Other</option>
-                                                </select>
-                                            </div>
-                                            <div class="field"><label>TARGET AMOUNT (KES)</label><input type="number" id="stratAmount" placeholder="120000"></div>
-                                        </div>
-                                        <div class="grid-2" style="gap:12px;">
-                                            <div class="field"><label>HORIZON</label>
-                                                <select id="stratHorizon">
-                                                    <option>30 days</option>
-                                                    <option>91 days</option>
-                                                    <option>6 months</option>
-                                                    <option>1 year</option>
-                                                    <option>3+ years</option>
-                                                </select>
-                                            </div>
-                                            <div class="field"><label>EXPECTED RETURN %</label><input type="number" id="stratReturn" placeholder="14.5"></div>
-                                        </div>
-                                        <div class="field"><label>RATIONALE</label><textarea id="stratRationale" rows="2" placeholder="Why should the collective consider this investment?"></textarea></div>
-                                        <button class="btn btn-primary" id="submitStrategyBtn">🚀 Submit for Vote</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="card-body"><div class="invest-grid" id="strategyGrid"></div></div>
                     </div>
                 </div>
 
@@ -1243,5 +1077,6 @@
     <div id="toast"></div>
     <script src="workspace.js"></script>
     <script src="intranet-live.js"></script>
+    <script src="intranet-money.js"></script>
 </body>
 </html>
