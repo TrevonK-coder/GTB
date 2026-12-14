@@ -1,13 +1,7 @@
 // workspace.js
 // GTB Intranet Logic
 
-let sb;
-try {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    console.log('Supabase client initialized OK');
-} catch (e) {
-    console.error('Supabase init failed:', e);
-}
+const sb = gtbClient();
 
 let currentUser = null;
 let currentMember = null;
@@ -30,21 +24,14 @@ function isBlankCanvas(canvas) {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Check Session (Bypassing Supabase for immediate demo access)
-    const savedUser = localStorage.getItem('gtb_user');
-    if (!savedUser) {
-        window.location.href = 'login.html'; // Redirect to login
+    // 1. Check Session: a real Supabase sign-in that is on the GTB member list.
+    localStorage.removeItem('gtb_user'); // old browser-only session, no longer used
+    currentMember = await gtbCurrentMember();
+    if (!currentMember) {
+        window.location.href = 'login.html';
         return;
     }
-
-    try {
-        currentMember = JSON.parse(savedUser);
-        currentUser = currentMember; // Mock currentUser
-    } catch (e) {
-        localStorage.removeItem('gtb_user');
-        window.location.href = 'index.html';
-        return;
-    }
+    currentUser = currentMember.user;
 
     if (currentMember) {
         // Setup UI
@@ -66,8 +53,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // loadWorkspace();
         // initAssistant();
 
-        // Architect-only: show Command Center
-        if (currentMember.role === 'architect') {
+        // Admin-only: show Command Center (the database enforces admin rights; this only shows the menu)
+        if (currentMember.isAdmin) {
             const cmdNav = document.getElementById('commandNavItem');
             if (cmdNav) cmdNav.style.display = 'flex';
             // loadCommandCenter();
@@ -102,8 +89,8 @@ function setupNavigation() {
     // Logout
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            localStorage.removeItem('gtb_user');
+        logoutBtn.addEventListener('click', async () => {
+            if (sb) await sb.auth.signOut();
             window.location.href = 'login.html';
         });
     }
@@ -282,7 +269,7 @@ function setupActions() {
 }
 
 // Data Loaders
-function loadDirectory() {
+async function loadDirectory() {
     const grid = document.getElementById('directoryGrid');
     if (!grid) return;
     
@@ -297,8 +284,10 @@ function loadDirectory() {
         'engineer': { em: '⚙️', desc: 'Rapid deployment, Scaling digital properties.', kpi: 'Build Times, Deployment Frequency' }
     };
 
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const { data: rows } = sb ? await sb.from('members').select('id, display_name, role').order('display_name') : { data: [] };
     let html = '';
-    MEMBER_ACCOUNTS.forEach(m => {
+    (rows || []).map(r => ({ role: esc(r.role || r.id), title: esc(r.display_name || r.id) })).forEach(m => {
         const d = roleMapping[m.role] || { em: '👤', desc: 'Collective Member', kpi: 'General duties' };
         html += `
             <div class="dir-card">
