@@ -772,8 +772,8 @@
                             <div class="card-body">
                                 <div class="pay-info" id="payInfo"><div class="empty-state">Loading…</div></div>
                                 <ol class="pay-steps">
-                                    <li>Pay with M-Pesa using the details above.</li>
-                                    <li>Tap <strong>Record a payment</strong> and paste the M-Pesa code from the SMS.</li>
+                                    <li>Send the money with M-Pesa (Send Money) or Remitly using the details above.</li>
+                                    <li>Tap <strong>Record a payment</strong>, pick how you sent it and paste the transaction code (M-Pesa SMS or Remitly receipt).</li>
                                     <li>An admin checks it and marks it confirmed. It then counts in the treasury.</li>
                                 </ol>
                                 <button class="btn btn-primary w-full" id="recordPayBtn" type="button">Record a payment</button>
@@ -830,7 +830,7 @@
                 <div id="ledgerModal" class="modal hidden">
                     <div class="modal-content">
                         <h3 id="ledgerModalTitle">Record a payment</h3>
-                        <p class="text-muted modal-sub" id="ledgerModalSub">After you pay with M-Pesa, add the code from the SMS. An admin will confirm it.</p>
+                        <p class="text-muted modal-sub" id="ledgerModalSub">After you send the money (M-Pesa or Remitly), add the transaction code. An admin will confirm it.</p>
                         <form id="ledgerForm" class="styled-form">
                             <div class="field admin-entry"><label>MEMBER</label><select id="lgMember"></select></div>
                             <div class="field"><label>FOR</label><select id="lgPurpose"></select></div>
@@ -838,7 +838,12 @@
                                 <div class="field"><label>AMOUNT (KES)</label><input type="number" id="lgAmount" min="1" step="1" inputmode="numeric" required></div>
                                 <div class="field" id="lgPeriodField"><label>MONTH</label><input type="month" id="lgPeriod"></div>
                             </div>
-                            <div class="field"><label>M-PESA CODE</label><input type="text" id="lgRef" maxlength="40" autocapitalize="characters" placeholder="e.g. SLK4H7XYZQ"></div>
+                            <div class="form-grid-2">
+                                <div class="field"><label>SENT WITH</label>
+                                    <select id="lgMethod"><option value="M-Pesa">M-Pesa (Send Money)</option><option value="Remitly">Remitly to M-Pesa</option><option value="Till">M-Pesa Till / Paybill</option><option value="Bank">Bank transfer</option><option value="Cash">Cash</option></select>
+                                </div>
+                                <div class="field"><label>TRANSACTION CODE</label><input type="text" id="lgRef" maxlength="40" autocapitalize="characters" placeholder="e.g. SLK4H7XYZQ"></div>
+                            </div>
                             <div class="field"><label>NOTE</label><input type="text" id="lgNote" maxlength="500" placeholder="Optional"></div>
                             <label class="check-row admin-entry"><input type="checkbox" id="lgConfirmed" checked> Mark as confirmed</label>
                             <div class="modal-actions">
@@ -897,7 +902,13 @@
                                 <div class="field"><label>MONTHLY AMOUNT (KES)</label><input type="number" id="piAmount" min="1" inputmode="numeric" required></div>
                                 <div class="field"><label>DUE DAY OF MONTH</label><input type="number" id="piDueDay" min="1" max="28" inputmode="numeric"></div>
                             </div>
-                            <div class="field"><label>PAYMENT DETAILS (shown to members)</label><textarea id="piText" rows="4" maxlength="1000" placeholder="e.g. Paybill 123456, account GTB-YourName"></textarea></div>
+                            <div class="form-grid-2">
+                                <div class="field"><label>M-PESA NUMBER (SEND MONEY)</label><input type="tel" id="piMpesa" maxlength="20" placeholder="07XX XXX XXX"></div>
+                                <div class="field"><label>NAME ON THAT M-PESA</label><input type="text" id="piMpesaName" maxlength="60" placeholder="As it shows when sending"></div>
+                                <div class="field"><label>TILL / PAYBILL (LATER)</label><input type="text" id="piTill" maxlength="40" placeholder="Leave empty for now"></div>
+                                <div class="field"><label>PAYBILL ACCOUNT</label><input type="text" id="piAccount" maxlength="40" placeholder="Only for a Paybill"></div>
+                            </div>
+                            <div class="field"><label>EXTRA NOTES (shown to members)</label><textarea id="piText" rows="3" maxlength="1000" placeholder="e.g. From abroad, use Remitly to M-Pesa to the number above."></textarea></div>
                             <div class="modal-actions">
                                 <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
                                 <button type="submit" class="btn btn-primary">Save</button>
