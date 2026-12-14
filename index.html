@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#060609">
+    <meta name="theme-color" content="#0B0B0D">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>GTB Intranet — Workspace</title>
     <link rel="icon" type="image/png" href="gtb-logo.png">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="workspace.css">
+    <link rel="stylesheet" href="intranet-premium.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="gtb-auth.js"></script>
@@ -31,6 +34,10 @@
                 <a href="#" class="nav-item active" data-target="dashboard">
                     <span class="icon">📊</span>
                     <span class="label">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-target="studio">
+                    <span class="icon">🎬</span>
+                    <span class="label">Content Studio</span>
                 </a>
                 <a href="#" class="nav-item" data-target="chat">
                     <span class="icon">💬</span>
@@ -204,6 +211,87 @@
                         </div>
                     </div>
 
+                </div>
+
+
+                <!-- CONTENT STUDIO VIEW: the intranet's door into the Content Factory -->
+                <div id="view-studio" class="view">
+                    <div class="welcome-banner">
+                        <div class="wb-content cs-lede">
+                            <div class="cs-kicker">Content Factory</div>
+                            <h3>The <span class="accent">Studio</span></h3>
+                            <p>Every reel moves through the same six stations. Scripts and pre-production start in the Script Room, which builds the factory's skeleton for you, then the floor carries it to a post. Nothing spends credits or goes out without a yes.</p>
+                        </div>
+                    </div>
+
+                    <ol class="cs-conveyor" aria-label="How a piece moves through the factory">
+                        <li><strong>Skeleton</strong><span>Hook (8 words or fewer), script, shot list and caption, built from a brief.</span></li>
+                        <li><strong>Shot list &amp; estimate</strong><span>Each Higgsfield shot gets a model, length and prompt, priced in credits.</span></li>
+                        <li class="gate"><strong>Estimate</strong><span>Nothing generates until the estimate is approved.</span></li>
+                        <li><strong>Generate &amp; edit</strong><span>Shots are made, then cut in Vidacut to the page's look.</span></li>
+                        <li><strong>Versions &amp; review</strong><span>Factory checks, the AI label and a full-watch review.</span></li>
+                        <li class="gate"><strong>The exact post</strong><span>The final cut and caption are approved before anything is posted.</span></li>
+                    </ol>
+
+                    <div class="cs-rooms">
+                        <a class="cs-room" href="https://vidacut.gladtobuild.tech/" target="_blank" rel="noopener">
+                            <span class="cs-kicker">Pre-production</span>
+                            <h4>Script Room</h4>
+                            <p>Write a brief or open a factory job and get hooks, a timed script and a Higgsfield shot list in the factory's own format.</p>
+                            <span class="cs-go">Open in Vidacut</span>
+                        </a>
+                        <a class="cs-room" href="https://floor.gladtobuild.tech/" target="_blank" rel="noopener">
+                            <span class="cs-kicker">Production</span>
+                            <h4>The Floor</h4>
+                            <p>The jobs on the conveyor: who has each one, what it waits on, and the review notes.</p>
+                            <span class="cs-go">Open the floor</span>
+                        </a>
+                        <a class="cs-room" href="https://studio.gladtobuild.tech/" target="_blank" rel="noopener">
+                            <span class="cs-kicker">Research</span>
+                            <h4>TrendSync</h4>
+                            <p>What is moving on the pages right now, to feed the next brief.</p>
+                            <span class="cs-go">Open TrendSync</span>
+                        </a>
+                    </div>
+
+                    <div class="grid-2" style="margin-top:28px;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3>Brief a piece</h3>
+                                    <span class="card-sub">Opens the Script Room with your brief filled in.</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <form id="csBriefForm" class="styled-form cs-brief">
+                                    <div class="field"><label>THE BRIEF</label><textarea id="csBrief" maxlength="1500" required placeholder="e.g. 20s reel for the bakery page: the 5am bread pull, warm and quiet, ends on the shop sign"></textarea></div>
+                                    <div class="form-row-actions">
+                                        <button type="submit" class="btn btn-primary btn-sm">Build the skeleton</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3>What a skeleton holds</h3>
+                                    <span class="card-sub">The same fields the factory reads.</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <table class="cs-ledger">
+                                    <thead><tr><th>Part</th><th>What goes in it</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Hook</td><td>One line, 8 words or fewer, on screen in the first 2 seconds.</td></tr>
+                                        <tr><td>Timeline</td><td>Time, picture and on-screen text for each beat.</td></tr>
+                                        <tr><td>Shot list</td><td>Purpose, model, mode, seconds and prompt for each Higgsfield shot.</td></tr>
+                                        <tr><td>Estimate</td><td>Credits per shot and in total, unapproved until you say yes.</td></tr>
+                                        <tr><td>Caption</td><td>Caption, credits line and the AI label.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- CHAT VIEW -->
@@ -1089,5 +1177,6 @@
     <script src="workspace.js"></script>
     <script src="intranet-live.js"></script>
     <script src="intranet-money.js"></script>
+    <script src="intranet-premium.js"></script>
 </body>
 </html>
