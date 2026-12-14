@@ -1,0 +1,8 @@
+# GTB on Vercel is a static site. The old Express api/ is not deployed (it would become serverless functions).
+api/
+debug.js
+do_commit.bat
+package.json
+package-lock.json
+node_modules/
+.env*
