@@ -11,6 +11,18 @@
 
 begin;
 
+-- role_applications is used by the Roles Marketplace but was never created on some projects.
+create table if not exists public.role_applications (
+  id          uuid default gen_random_uuid() primary key,
+  member_id   text,                       -- applicant email
+  role_id     text,
+  role_title  text,
+  reason      text,
+  hours       integer,
+  status      text default 'pending',     -- pending | approved | rejected
+  created_at  timestamptz default now()
+);
+
 -- ── members: who is in GTB ───────────────────────────────
 alter table public.members add column if not exists email    text;
 alter table public.members add column if not exists role     text;
