@@ -236,3 +236,12 @@ button.user-profile:hover { background: var(--gold-wash); }
 .nav-item[data-target="studio"] .icon, .sheet-item[data-target="studio"] .si-ico, .bn-item[data-target="studio"] .bn-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9z'/%3E%3Cpath d='M4 11 3.3 7.2a1 1 0 0 1 .8-1.2L18 3.4a1 1 0 0 1 1.2.8L20 7 4 11z'/%3E%3Cpath d='M7.5 9.8 9.6 5.5M12.5 8.6l2.1-4.3'/%3E%3C/svg%3E"); }
 #bnMore .bn-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E"); }
 #notifToggle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.9 1.9 0 0 0 3.4 0'/%3E%3C/svg%3E"); }
+
+/* ── Honest "not live yet" markers and real performance table (2026-12-15) ── */
+.pill-soon { color: var(--yellow, #e8c56b); background: rgba(232, 197, 107, .08); }
+.soon-note { font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.55; color: var(--yellow, #e8c56b); margin: 0 0 14px; }
+.perf-note { font-size: 12px; color: var(--muted); margin: 0; padding: 12px 18px 16px; line-height: 1.5; }
+.tx-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 768px) {
+    .stat-label { white-space: normal; overflow: visible; text-overflow: clip; }
+}
