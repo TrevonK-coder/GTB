@@ -608,6 +608,51 @@
                 </div>
             </div>`;
         }).join('') || '<div class="empty-state">No members yet.</div>'}</div>`;
+        renderPerformance();
+    }
+
+    // ── member performance (Command Center): real activity only ─────────
+    let perf = { msgs: {}, paid: {}, loaded: false };
+    async function loadPerformance() {
+        if (!me.isAdmin) return;
+        const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
+        const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 2);
+        const since3 = d.toISOString().slice(0, 7) + '-01';
+        const [m, l] = await Promise.all([
+            sb.from('gtb_messages').select('member_id').gte('created_at', since30).limit(5000),
+            sb.from('gtb_ledger').select('member_id, period').eq('kind', 'contribution').eq('status', 'confirmed').gte('period', since3).limit(5000)
+        ]);
+        perf = { msgs: {}, paid: {}, loaded: true };
+        (m.data || []).forEach((r) => { perf.msgs[r.member_id] = (perf.msgs[r.member_id] || 0) + 1; });
+        (l.data || []).forEach((r) => { if (r.member_id) (perf.paid[r.member_id] = perf.paid[r.member_id] || new Set()).add(r.period); });
+        renderPerformance();
+    }
+
+    function renderPerformance() {
+        const body = $('perfTableBody');
+        if (!body || !me.isAdmin) return;
+        if (!perf.loaded) return;
+        const since90 = Date.now() - 90 * 864e5;
+        const nDocs = docs().length;
+        const pct = (n, d) => (d ? Math.round((n / d) * 100) : null);
+        const rows = members.map((m) => {
+            const mine = tasks.filter((t) => t.assignee === m.id && new Date(t.created_at).getTime() >= since90);
+            const done = mine.filter((t) => t.status === 'done').length;
+            const signed = new Set(allSigs.filter((s) => s.member_id === m.id && s.doc_version === DOC_VERSION).map((s) => s.doc_id)).size;
+            const months = perf.paid[m.id] ? perf.paid[m.id].size : 0;
+            const parts = [pct(done, mine.length), pct(signed, nDocs), pct(Math.min(months, 3), 3)].filter((x) => x !== null);
+            const score = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0;
+            return { m, score, done, total: mine.length, signed, months, msgs: perf.msgs[m.id] || 0 };
+        }).sort((a, b) => b.score - a.score || b.msgs - a.msgs);
+        body.innerHTML = rows.map((r, i) => `<tr>
+            <td>${i + 1}</td>
+            <td><strong>${esc(r.m.emoji || '')} ${esc(r.m.display_name || r.m.id)}</strong></td>
+            <td><span class="perf-score">${r.score}</span><span class="perf-sub">/100</span></td>
+            <td class="perf-sub">${r.total ? `${r.done}/${r.total}` : 'No tasks'}</td>
+            <td class="perf-sub">${r.signed}/${nDocs}</td>
+            <td class="perf-sub">${r.months}/3</td>
+            <td class="perf-sub">${r.msgs}</td>
+        </tr>`).join('') || '<tr><td colspan="7" class="perf-sub">No members yet.</td></tr>';
     }
 
     // ── realtime ──────────────────────────────────────────
@@ -644,8 +689,8 @@
         window.gtbLiveRefreshNeeds = renderNeedsYou;
         if (window.gtbMoneyInit) window.gtbMoneyInit(me, members).catch((e) => console.error('[GTB] money', e));
         setupChat();
-        $('refreshTeamData')?.addEventListener('click', () => { loadTasks(); loadSignatures(); loadCommand(); });
-        await Promise.all([loadAnnouncements(), loadTasks(), loadSignatures(), loadCommand()]);
+        $('refreshTeamData')?.addEventListener('click', () => { loadTasks(); loadSignatures(); loadCommand(); loadPerformance(); });
+        await Promise.all([loadAnnouncements(), loadTasks(), loadSignatures(), loadCommand(), loadPerformance()]);
         setupRealtime();
         if (setupNeeded && me.isAdmin) toast('⚙️ Run the intranet SQL in Supabase to switch on chat, tasks and signing.');
     };

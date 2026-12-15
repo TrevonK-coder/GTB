@@ -134,7 +134,7 @@
                         </div>
                         <div class="wb-stats">
                             <button class="stat-box stat-link" data-go="dashboard" data-scroll="workspacePanel">
-                                <div class="stat-label mono">My open tasks</div>
+                                <div class="stat-label mono">My tasks</div>
                                 <div class="stat-value" id="statTasks">–</div>
                             </button>
                             <button class="stat-box stat-link" data-go="documents">
@@ -356,9 +356,10 @@
                         <div class="card" style="margin-bottom:24px;">
                             <div class="card-header">
                                 <h3>🎬 Share a Video Update</h3>
-                                <span class="mono" style="font-size:11px;color:var(--muted);">Visible to all team members</span>
+                                <span class="pill pill-soon">Not shared yet</span>
                             </div>
                             <div class="card-body">
+                                <p class="soon-note">Video sharing is not live yet. A video you add here plays on this device only; the team will not see it. Post updates in Chat for now.</p>
                                 <div class="video-upload-area" id="videoDropZone">
                                     <div class="vup-icon">🎥</div>
                                     <p>Drag &amp; drop a video, or</p>
@@ -418,9 +419,10 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3>🤖 GTB Document Assistant</h3>
-                                <span class="mono" style="font-size:11px;color:var(--accent);">AI-POWERED</span>
+                                <span class="pill pill-soon">Quick answers</span>
                             </div>
                             <div class="card-body">
+                                <p class="soon-note">Built-in answers about the GTB documents, not a live AI yet.</p>
                                 <div class="ai-chat-wrap">
                                     <div class="ai-chat-messages" id="aiChatMessages">
                                         <div class="ai-msg ai">
@@ -703,11 +705,11 @@
                         </div>
                     </div>
 
-                    <!-- PERFORMANCE LEADERBOARD -->
+                    <!-- PERFORMANCE LEADERBOARD (real data, intranet-live.js) -->
                     <div class="card" style="margin-top:24px;">
                         <div class="card-header">
-                            <h3>📊 Member Performance Rankings</h3>
-                            <button class="btn btn-ghost btn-sm" id="refreshPerfBtn">↻ Refresh Scores</button>
+                            <h3>📊 Member Performance</h3>
+                            <span class="mono card-sub">Last 90 days, from real activity</span>
                         </div>
                         <div class="card-body" style="padding:0;">
                             <div class="tx-table-wrap">
@@ -716,55 +718,19 @@
                                         <tr>
                                             <th>#</th>
                                             <th>Member</th>
-                                            <th>Total Score</th>
-                                            <th>Tier</th>
-                                            <th>Contribution</th>
-                                            <th>KPI</th>
-                                            <th>Tasks</th>
-                                            <th>Engagement</th>
+                                            <th>Score</th>
+                                            <th>Tasks done</th>
+                                            <th>Docs signed</th>
+                                            <th>Paid (3 mo)</th>
+                                            <th>Chat (30 d)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="perfTableBody">
-                                        <!-- Injected by JS -->
+                                        <tr><td colspan="7" class="perf-sub">Loading…</td></tr>
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- SECRET FAN FUND — ARCHITECT ONLY -->
-                    <div class="card fan-fund-card" style="margin-top:24px;">
-                        <div class="card-header">
-                            <div>
-                                <h3>🌍 Secret Fan Fund <span class="mono" style="font-size:11px;background:rgba(251,191,36,0.15);color:var(--yellow);padding:3px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.3);">ARCHITECT EYES ONLY</span></h3>
-                                <span style="font-size:12px;color:var(--muted);">Anonymous contributions from fans and friends worldwide.</span>
-                            </div>
-                            <button class="btn btn-primary btn-sm" id="distributeFundBtn">🏆 Distribute Reward</button>
-                        </div>
-                        <div class="card-body">
-                            <div class="fan-fund-split">
-                                <!-- Left: Stats + Donor Feed -->
-                                <div>
-                                    <div class="fan-fund-stats" id="fanFundStats">
-                                        <!-- Injected by JS -->
-                                    </div>
-                                    <div class="ws-col-title mono" style="margin:20px 0 10px;">RECENT DONORS</div>
-                                    <div class="doc-list" id="fanDonorList">
-                                        <!-- Injected by JS -->
-                                    </div>
-                                </div>
-                                <!-- Right: Reward History -->
-                                <div>
-                                    <div class="ws-col-title mono" style="margin-bottom:10px;">🏆 REWARD HISTORY</div>
-                                    <div class="doc-list" id="fanRewardHistory">
-                                        <!-- Injected by JS -->
-                                    </div>
-                                    <div class="ws-col-title mono" style="margin:20px 0 10px;">NEXT REWARD RECIPIENT (ALGORITHM)</div>
-                                    <div id="nextRewardPreview" class="fan-next-winner">
-                                        <!-- Injected by JS -->
-                                    </div>
-                                </div>
-                            </div>
+                            <p class="perf-note">Score is the average of tasks done, documents signed and months paid (out of the last 3). Chat is shown for context and does not count.</p>
                         </div>
                     </div>
 
@@ -1099,7 +1065,7 @@
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(34,212,122,0.08) 0%, rgba(124,111,255,0.05) 100%);">
                         <div class="wb-content">
                             <h3>📁 Document <span class="accent">Templates</span></h3>
-                            <p>Official GTB templates for all roles. Download, customize, sign, and file.</p>
+                            <p>The GTB templates for each role. The files are being written; the signed member documents are under Docs.</p>
                         </div>
                         <div class="wb-stats">
                             <div class="stat-box"><div class="stat-label mono">Total Templates</div><div class="stat-value accent" id="tmplCount">—</div></div>
