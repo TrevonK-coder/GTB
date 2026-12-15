@@ -6,13 +6,14 @@
     <meta name="theme-color" content="#0B0B0D">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>GTB Intranet — Workspace</title>
+    <title>GTB Intranet — Private</title>
     <link rel="icon" type="image/png" href="gtb-logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="workspace.css">
     <link rel="stylesheet" href="intranet-premium.css">
+    <link rel="stylesheet" href="intranet-group.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="gtb-auth.js"></script>
@@ -31,62 +32,54 @@
             </div>
             
             <nav class="sidebar-nav">
+                <div class="nav-group">The group</div>
                 <a href="#" class="nav-item active" data-target="dashboard">
                     <span class="icon">📊</span>
-                    <span class="label">Dashboard</span>
+                    <span class="label">Overview</span>
                 </a>
-                <a href="#" class="nav-item" data-target="studio">
-                    <span class="icon">🎬</span>
-                    <span class="label">Content Studio</span>
+                <a href="#" class="nav-item" data-target="shifts">
+                    <span class="icon">🕘</span>
+                    <span class="label">Shift register</span>
                 </a>
-                <a href="#" class="nav-item" data-target="chat">
-                    <span class="icon">💬</span>
-                    <span class="label">Chat & Comms</span>
-                    <span class="badge" id="chatBadge" hidden></span>
-                </a>
-                <a href="#" class="nav-item" data-target="documents">
-                    <span class="icon">✍️</span>
-                    <span class="label">Documents</span>
-                    <span class="badge" id="docBadge" hidden></span>
+                <a href="#" class="nav-item" data-target="ventures">
+                    <span class="icon">🧭</span>
+                    <span class="label">Ventures</span>
                 </a>
                 <a href="#" class="nav-item" data-target="roles">
-                    <span class="icon">🎭</span>
-                    <span class="label">Directory & Roles</span>
+                    <span class="icon">👥</span>
+                    <span class="label">Members</span>
                 </a>
-                <a href="#" class="nav-item" data-target="tools">
-                    <span class="icon">📋</span>
-                    <span class="label">Requests</span>
+                <div class="nav-group">Owners &amp; money</div>
+                <a href="#" class="nav-item" data-target="investors">
+                    <span class="icon">🤝</span>
+                    <span class="label">Investors</span>
                 </a>
-                <a href="#" class="nav-item" data-target="ethics">
-                    <span class="icon">🧘</span>
-                    <span class="label">Work Ethics</span>
-                </a>
-                <a href="#" class="nav-item" data-target="leadership">
-                    <span class="icon">👑</span>
-                    <span class="label">Leadership & SOPs</span>
-                </a>
-                <!-- ARCHITECT-ONLY NAV ITEM: shown via JS -->
-                <a href="#" class="nav-item architect-only" data-target="command" id="commandNavItem" style="display:none;">
-                    <span class="icon">🏗️</span>
-                    <span class="label">Command Center</span>
-                    <span class="badge" id="commandBadge" hidden></span>
-                </a>
-                <a href="#" class="nav-item" data-target="marketplace">
-                    <span class="icon">🛒</span>
-                    <span class="label">Roles Marketplace</span>
-                    <span class="badge" style="background:var(--green);" id="mktBadge" hidden></span>
+                <a href="#" class="nav-item" data-target="treasury">
+                    <span class="icon">🏦</span>
+                    <span class="label">Treasury</span>
                 </a>
                 <a href="#" class="nav-item" data-target="shares">
                     <span class="icon">📊</span>
                     <span class="label">Shares &amp; Equity</span>
                 </a>
-                <a href="#" class="nav-item" data-target="templates">
-                    <span class="icon">📁</span>
-                    <span class="label">Doc Templates</span>
+                <a href="#" class="nav-item" data-target="tools">
+                    <span class="icon">📋</span>
+                    <span class="label">Requests</span>
                 </a>
-                <a href="#" class="nav-item" data-target="treasury">
-                    <span class="icon">🏦</span>
-                    <span class="label">Treasury & Invest</span>
+                <div class="nav-group">Records</div>
+                <a href="#" class="nav-item" data-target="documents">
+                    <span class="icon">✍️</span>
+                    <span class="label">Documents</span>
+                    <span class="badge" id="docBadge" hidden></span>
+                </a>
+                <a href="#" class="nav-item" data-target="media">
+                    <span class="icon">🖼️</span>
+                    <span class="label">Media</span>
+                </a>
+                <a href="#" class="nav-item" data-target="chat">
+                    <span class="icon">💬</span>
+                    <span class="label">Chat</span>
+                    <span class="badge" id="chatBadge" hidden></span>
                 </a>
             </nav>
 
@@ -130,13 +123,14 @@
                     <div class="welcome-banner">
                         <div class="wb-content">
                             <h3>Welcome back, <span id="dashWelcomeName" class="accent">Member</span></h3>
-                            <p id="dashSubline">Here is what needs you today.</p>
+                            <p id="dashSubline">The group at a glance. TrendSync runs the day; this is where you check in.</p>
                         </div>
                         <div class="wb-stats">
-                            <button class="stat-box stat-link" data-go="dashboard" data-scroll="workspacePanel">
-                                <div class="stat-label mono">My tasks</div>
-                                <div class="stat-value" id="statTasks">–</div>
+                            <button class="stat-box stat-link" data-go="shifts">
+                                <div class="stat-label mono">Signed in today</div>
+                                <div class="stat-value" id="statShiftToday">–</div>
                             </button>
+                            <span id="statTasks" hidden></span>
                             <button class="stat-box stat-link" data-go="documents">
                                 <div class="stat-label mono">To sign</div>
                                 <div class="stat-value accent" id="statSign">–</div>
@@ -180,8 +174,20 @@
                         </div>
                     </div>
 
-                    <!-- TASKS -->
-                    <div class="card" style="margin-top:24px;" id="workspacePanel">
+
+                    <!-- THIS WEEK ACROSS GTB (intranet-group.js) -->
+                    <div class="card gp-week" style="margin-top:24px;">
+                        <div class="card-header">
+                            <div>
+                                <h3>This week across GTB</h3>
+                                <span class="mono card-sub">Read from TrendSync, the content factory and your investor list</span>
+                            </div>
+                        </div>
+                        <div class="card-body"><div class="gp-tiles" id="gpWeek"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+
+                    <!-- TASKS (retired: TrendSync is where tasks live) -->
+                    <div class="card" style="margin-top:24px;" id="workspacePanel" hidden data-retired="Tasks live in TrendSync">
                         <div class="card-header">
                             <div>
                                 <h3>✅ Tasks</h3>
@@ -215,7 +221,7 @@
 
 
                 <!-- CONTENT STUDIO VIEW: the intranet's door into the Content Factory -->
-                <div id="view-studio" class="view">
+                <div id="view-studio" class="view" data-retired="Content work happens in Vidacut and on the floor">
                     <div class="welcome-banner">
                         <div class="wb-content cs-lede">
                             <div class="cs-kicker">Content Factory</div>
@@ -330,8 +336,8 @@
                     <!-- Doc View Tabs -->
                     <div class="doc-tabs" id="docTabs">
                         <button class="doc-tab active" data-tab="tab-docs">📑 Documents</button>
-                        <button class="doc-tab" data-tab="tab-videos">🎬 Video Updates</button>
-                        <button class="doc-tab" data-tab="tab-ai">🤖 AI Assistant</button>
+                        <button class="doc-tab" data-tab="tab-videos" hidden>🎬 Video Updates</button>
+                        <button class="doc-tab" data-tab="tab-ai" hidden>🤖 AI Assistant</button>
                     </div>
 
                     <!-- ── TAB 1: DOCUMENTS ── -->
@@ -508,6 +514,25 @@
 
                 <!-- DIRECTORY & ROLES VIEW -->
                 <div id="view-roles" class="view">
+                    <div class="welcome-banner">
+                        <div class="wb-content">
+                            <h3>The <span class="accent">members</span></h3>
+                            <p>One name per person, matched across TrendSync, the Glad To Be shop and this intranet. Nobody is onboarded yet: everyone below TrendSync's admins is a prospect.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Names across GTB</h3>
+                                <span class="mono card-sub">TrendSync team · shop store · intranet profile</span>
+                            </div>
+                        </div>
+                        <div class="card-body"><div class="tx-table-wrap"><table class="tx-table gp-names">
+                            <thead><tr><th>Person</th><th>TrendSync</th><th>Shop store</th><th>Intranet</th></tr></thead>
+                            <tbody id="gpNames"><tr><td colspan="4" class="perf-sub">Loading…</td></tr></tbody>
+                        </table></div></div>
+                    </div>
+                    <h3 class="gp-section-title">Intranet profiles</h3>
                     <div class="directory-grid" id="directoryGrid">
                         <!-- Populated by JS -->
                     </div>
@@ -553,7 +578,7 @@
                 </div>
 
                 <!-- WORK ETHICS & WELLNESS VIEW -->
-                <div id="view-ethics" class="view">
+                <div id="view-ethics" class="view" data-retired="Daily logs belong to TrendSync">
                     <p class="sample-note">⚠ The ethics log stays on this device for now.</p>
                     <div class="grid-2">
                         <div class="card">
@@ -605,7 +630,7 @@
                 </div>
 
                 <!-- LEADERSHIP & SOPs VIEW -->
-                <div id="view-leadership" class="view">
+                <div id="view-leadership" class="view" data-retired="Work SOPs live in TrendSync's How we work">
                     <p class="sample-note">Everything here is a draft until Trev confirms it. Nobody has been onboarded to a role yet.</p>
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(34, 212, 122, 0.1) 0%, rgba(6, 6, 9, 0) 100%);">
                         <div class="wb-content">
@@ -642,7 +667,7 @@
                 </div>
 
                 <!-- ══ ARCHITECT COMMAND CENTER (architect-only) ══ -->
-                <div id="view-command" class="view">
+                <div id="view-command" class="view" data-retired="Replaced by the Shift register and Members">
 
                     <!-- Top stats bar -->
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(124,111,255,0.12) 0%, rgba(6,6,9,0) 100%); margin-bottom: 24px;">
@@ -737,7 +762,7 @@
                 </div>
 
                 <!-- ══ ROLES MARKETPLACE ══ -->
-                <div id="view-marketplace" class="view">
+                <div id="view-marketplace" class="view" data-retired="Roles are drafts until people are onboarded">
 
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(34,212,122,0.1) 0%, rgba(124,111,255,0.06) 100%);">
                         <div class="wb-content">
@@ -796,6 +821,147 @@
                 </div>
 
                 <!-- ══ TREASURY ══ (live: intranet-money.js) -->
+                <!-- SHIFT REGISTER (intranet-group.js): who worked, read from TrendSync's sign-in records and tasks -->
+                <div id="view-shifts" class="view">
+                    <div class="welcome-banner">
+                        <div class="wb-content">
+                            <h3>Shift <span class="accent">register</span></h3>
+                            <p>Everyone signs in to TrendSync at the start of a shift and out at the end. This page reads those sign-ins and their TrendSync tasks, so you can see who did their job and follow up. Nothing here changes TrendSync.</p>
+                        </div>
+                        <div class="wb-stats">
+                            <div class="stat-box"><div class="stat-label mono">Signed in</div><div class="stat-value" id="shOn">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">Tasks due</div><div class="stat-value" id="shDue">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">Late</div><div class="stat-value" style="color:var(--red)" id="shLate">–</div></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>The day</h3>
+                                <span class="mono card-sub" id="shDayLabel">Times in your time zone</span>
+                            </div>
+                            <div class="gp-daypick">
+                                <button class="btn btn-ghost btn-sm" id="shPrev" type="button" aria-label="Previous day">‹</button>
+                                <input type="date" id="shDate" aria-label="Day">
+                                <button class="btn btn-ghost btn-sm" id="shNext" type="button" aria-label="Next day">›</button>
+                            </div>
+                        </div>
+                        <div class="card-body"><div class="gp-people" id="shList"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header">
+                            <div>
+                                <h3>The last 7 days</h3>
+                                <span class="mono card-sub">A dot for each day someone signed in to TrendSync</span>
+                            </div>
+                        </div>
+                        <div class="card-body"><div class="tx-table-wrap"><table class="tx-table gp-week-grid"><thead id="shWeekHead"></thead><tbody id="shWeek"><tr><td class="perf-sub">Loading…</td></tr></tbody></table></div></div>
+                    </div>
+                </div>
+
+                <!-- VENTURES (intranet-group.js): the group's businesses, with what they've made -->
+                <div id="view-ventures" class="view">
+                    <div class="welcome-banner">
+                        <div class="wb-content">
+                            <h3>The <span class="accent">ventures</span></h3>
+                            <p>What Glad To Build runs, how each one is doing, and where to open it. The work below is what the content factory has posted.</p>
+                        </div>
+                    </div>
+                    <div class="gp-ventures" id="vnCards"><div class="empty-state">Loading…</div></div>
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header">
+                            <div>
+                                <h3>Posted work</h3>
+                                <span class="mono card-sub" id="vnWorkSub">From the content factory, live on Instagram</span>
+                            </div>
+                            <a class="btn btn-ghost btn-sm" href="https://studio.gladtobuild.tech/#work" target="_blank" rel="noopener">Open on TrendSync</a>
+                        </div>
+                        <div class="card-body"><div class="gp-media" id="vnWork"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+                </div>
+
+                <!-- INVESTORS (intranet-group.js): onboarding investors; records only the owner can read -->
+                <div id="view-investors" class="view">
+                    <div class="welcome-banner">
+                        <div class="wb-content">
+                            <h3>Investor <span class="accent">onboarding</span></h3>
+                            <p>The people you are talking to about investing, where each one stands and your next step. Only you can see this list.</p>
+                        </div>
+                        <div class="wb-stats">
+                            <div class="stat-box"><div class="stat-label mono">In talks</div><div class="stat-value" id="ivOpen">–</div></div>
+                            <div class="stat-box"><div class="stat-label mono">Committed</div><div class="stat-value accent" id="ivCommitted">–</div></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Investors</h3>
+                                <span class="mono card-sub">Prospect → Introduced → Meeting → Reviewing → Committed</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="ivAdd" type="button">+ Investor</button>
+                        </div>
+                        <div class="card-body"><div class="gp-pipeline" id="ivList"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header">
+                            <div>
+                                <h3>How an investor comes in</h3>
+                                <span class="mono card-sub">The steps, using pages you already have</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <ol class="gp-steps">
+                                <li><strong>Meet</strong><span>You introduce Glad To Build and its ventures. Ventures shows what each one is and what it has made.</span></li>
+                                <li><strong>Review</strong><span>They see who owns what on Shares &amp; Equity and how money is handled on Treasury.</span></li>
+                                <li><strong>Agree</strong><span>Terms are drafted under Documents. Nothing is signable until you confirm it.</span></li>
+                                <li><strong>Record</strong><span>Once money is in, Treasury records it and the cap table shows their shares.</span></li>
+                            </ol>
+                            <div class="form-row-actions" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;">
+                                <button class="btn btn-ghost btn-sm" type="button" data-gp-go="ventures">Ventures</button>
+                                <button class="btn btn-ghost btn-sm" type="button" data-gp-go="shares">Shares &amp; Equity</button>
+                                <button class="btn btn-ghost btn-sm" type="button" data-gp-go="treasury">Treasury</button>
+                                <button class="btn btn-ghost btn-sm" type="button" data-gp-go="documents">Documents</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MEDIA (intranet-group.js): the same media vault as TrendSync's Media tab, so files show on both -->
+                <div id="view-media" class="view">
+                    <div class="welcome-banner">
+                        <div class="wb-content">
+                            <h3>Shared <span class="accent">media</span></h3>
+                            <p>The same media vault as TrendSync's Media tab. A file you add here shows there too, and files added on TrendSync show here.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Media vault</h3>
+                                <span class="mono card-sub" id="mdSub">Shared with TrendSync</span>
+                            </div>
+                            <label class="btn btn-primary btn-sm" for="mdFile">+ Add a file</label>
+                            <input type="file" id="mdFile" hidden accept="image/*,video/*,audio/*,application/pdf">
+                        </div>
+                        <div class="card-body"><div class="gp-media" id="mdList"><div class="empty-state">Loading…</div></div></div>
+                    </div>
+                </div>
+
+                <!-- INVESTOR / FOLLOW-UP EDITOR -->
+                <div id="gpModal" class="modal hidden">
+                    <div class="modal-content">
+                        <h3 id="gpModalTitle">Investor</h3>
+                        <form id="gpForm" class="styled-form">
+                            <div id="gpFields"></div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-ghost" id="gpDelete" style="margin-right:auto;color:var(--red);" hidden>Remove</button>
+                                <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
                 <div id="view-treasury" class="view">
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(251,191,36,0.1) 0%, rgba(34,212,122,0.05) 100%);">
                         <div class="wb-content">
@@ -1061,7 +1227,7 @@
                 </div>
 
                 <!-- ══ DOC TEMPLATES VIEW ══ -->
-                <div id="view-templates" class="view">
+                <div id="view-templates" class="view" data-retired="Templates are under Documents">
                     <div class="welcome-banner" style="background: linear-gradient(135deg, rgba(34,212,122,0.08) 0%, rgba(124,111,255,0.05) 100%);">
                         <div class="wb-content">
                             <h3>📁 Document <span class="accent">Templates</span></h3>
@@ -1094,11 +1260,11 @@
 
     <!-- MOBILE BOTTOM NAV -->
     <nav class="bottom-nav" id="bottomNav" aria-label="Main">
-        <a href="#dashboard" class="bn-item active" data-target="dashboard"><span class="bn-ico">🏠</span><span>Home</span></a>
-        <a href="#chat" class="bn-item" data-target="chat"><span class="bn-ico">💬</span><span>Chat</span><span class="bn-badge" id="bnChatBadge" hidden></span></a>
-        <a href="#documents" class="bn-item" data-target="documents"><span class="bn-ico">✍️</span><span>Docs</span><span class="bn-badge" id="bnDocBadge" hidden></span></a>
-        <a href="#roles" class="bn-item" data-target="roles"><span class="bn-ico">👥</span><span>Team</span></a>
-        <button class="bn-item" id="bnMore" type="button"><span class="bn-ico">☰</span><span>More</span></button>
+        <a href="#dashboard" class="bn-item active" data-target="dashboard"><span class="bn-ico">🏠</span><span>Overview</span></a>
+        <a href="#shifts" class="bn-item" data-target="shifts"><span class="bn-ico">🕘</span><span>Shifts</span></a>
+        <a href="#investors" class="bn-item" data-target="investors"><span class="bn-ico">🤝</span><span>Investors</span></a>
+        <a href="#roles" class="bn-item" data-target="roles"><span class="bn-ico">👥</span><span>Members</span></a>
+        <button class="bn-item" id="bnMore" type="button"><span class="bn-ico">☰</span><span>More</span><span class="bn-badge" id="bnChatBadge" hidden></span><span id="bnDocBadge" hidden></span></button>
     </nav>
 
     <!-- MOBILE "MORE" SHEET -->
@@ -1144,5 +1310,6 @@
     <script src="intranet-live.js"></script>
     <script src="intranet-money.js"></script>
     <script src="intranet-premium.js"></script>
+    <script src="intranet-group.js"></script>
 </body>
 </html>
