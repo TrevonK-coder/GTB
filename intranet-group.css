@@ -1,0 +1,103 @@
+/* GTB Intranet — the group's own pages (intranet-group.js). Uses the tokens from intranet-premium.css. */
+
+.nav-group {
+    margin: 18px 14px 6px;
+    font: 500 10px/1 var(--num, monospace);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.nav-group:first-child { margin-top: 4px; }
+
+.gp-section-title { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 28px 0 14px; color: var(--text); }
+
+/* This week tiles + venture cards */
+.gp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.gp-tile {
+    text-align: left; cursor: pointer; padding: 16px; border-radius: 12px;
+    background: var(--gold-wash); border: 1px solid var(--border); color: var(--text);
+    display: flex; flex-direction: column; gap: 6px; font: inherit;
+}
+.gp-tile:hover { border-color: var(--border-strong); }
+.gp-tile strong { font-family: var(--serif); font-size: 30px; font-weight: 500; color: var(--accent2); }
+.gp-tile span { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+
+.gp-ventures { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.gp-venture {
+    padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+}
+.gp-venture h4 { font-family: var(--serif); font-size: 24px; font-weight: 500; margin: 0; color: var(--text); }
+.gp-venture p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.gp-vstats { display: flex; gap: 18px; margin-top: 6px; }
+.gp-vstats div { display: flex; flex-direction: column; }
+.gp-vstats strong { font-family: var(--num); font-size: 18px; color: var(--accent2); font-weight: 500; }
+.gp-vstats span { font-size: 11px; color: var(--muted); }
+.gp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gp-chips span { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--accent2); }
+.gp-venture .cs-go { margin-top: auto; padding-top: 8px; }
+
+/* Media grid (posted work + vault) */
+.gp-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.gp-mitem { display: flex; flex-direction: column; gap: 6px; color: var(--text); text-decoration: none; }
+.gp-mthumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); display: block; }
+.gp-mnone { display: flex; align-items: center; justify-content: center; color: var(--muted); font: 500 11px var(--num); }
+.gp-mcap { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.35; color: var(--muted); overflow: hidden; }
+.gp-mpage { color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Shift register */
+.gp-daypick { display: flex; align-items: center; gap: 6px; }
+.gp-daypick input { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 8px; font: 13px var(--sans); color-scheme: dark; }
+.gp-people { display: flex; flex-direction: column; }
+.gp-person { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.gp-person:last-child { border-bottom: 0; }
+.gp-avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-size: 18px; background: var(--gold-wash-2); color: var(--accent2); }
+.gp-pmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gp-pname { font-weight: 600; font-size: 14px; }
+.gp-prole { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.gp-pstatus { font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.gp-ptasks { font-size: 12.5px; color: var(--muted); }
+.gp-late { color: var(--red); }
+.gp-latelist { margin: 2px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.gp-latelist .mono { color: var(--red); font-size: 11px; }
+.gp-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(140, 135, 125, 0.35); display: inline-block; flex: none; }
+.gp-dot.on, .gp-on .gp-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(127, 184, 154, 0.18); }
+.gp-done .gp-dot { background: var(--accent); }
+.gp-off .gp-pstatus { color: var(--red); }
+.gp-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: var(--gold-wash); border: 1px dashed var(--border-strong); font-size: 12.5px; }
+.gp-pnote { flex: none; }
+.gp-week-grid th, .gp-week-grid .gp-cell { text-align: center; }
+.gp-week-grid th:first-child, .gp-week-grid td:first-child { text-align: left; }
+
+/* Investors */
+.gp-pipeline { display: flex; flex-direction: column; gap: 8px; }
+.gp-inv {
+    display: grid; grid-template-columns: 110px 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px;
+    text-align: left; cursor: pointer; padding: 12px 14px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text); font: inherit;
+}
+.gp-inv:hover { border-color: var(--border-strong); }
+.gp-stage { grid-row: 1 / span 2; align-self: center; justify-self: start; font: 500 10.5px var(--num); letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--accent2); }
+.gp-stage-committed { background: rgba(127, 184, 154, 0.14); color: var(--green); border-color: rgba(127, 184, 154, 0.4); }
+.gp-stage-declined { color: var(--muted); }
+.gp-inv-name { font-weight: 600; }
+.gp-inv-meta { font-size: 12px; color: var(--muted); }
+.gp-steps { list-style: none; counter-reset: gp; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+.gp-steps li { counter-increment: gp; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; }
+.gp-steps li::before { content: counter(gp, decimal-leading-zero); grid-row: 1 / span 2; font: 500 13px var(--num); color: var(--accent); padding-top: 2px; }
+.gp-steps strong { font-size: 14px; }
+.gp-steps span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+@media (max-width: 640px) {
+    .gp-person { flex-wrap: wrap; }
+    .gp-pnote { margin-left: 52px; }
+    .gp-inv { grid-template-columns: 1fr; }
+    .gp-stage { grid-row: auto; }
+    .gp-media { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Line icons for the new pages (same style as intranet-premium.css) */
+.nav-item[data-target="shifts"] .icon, .sheet-item[data-target="shifts"] .si-ico, .bn-item[data-target="shifts"] .bn-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.nav-item[data-target="ventures"] .icon, .sheet-item[data-target="ventures"] .si-ico, .bn-item[data-target="ventures"] .bn-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5z'/%3E%3C/svg%3E"); }
+.nav-item[data-target="investors"] .icon, .sheet-item[data-target="investors"] .si-ico, .bn-item[data-target="investors"] .bn-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E"); }
+.nav-item[data-target="media"] .icon, .sheet-item[data-target="media"] .si-ico, .bn-item[data-target="media"] .bn-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2'/%3E%3Cpath d='m21 16-5-5-9 9'/%3E%3C/svg%3E"); }
