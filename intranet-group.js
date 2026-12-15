@@ -49,7 +49,7 @@
         team = data || [];
     }
     async function loadTasks() {
-        const { data, error } = await sb.from('tasks').select('id, title, due_date, status, assignee_id, assignee_ids').limit(2000);
+        const { data, error } = await sb.from('tasks').select('id, title, due_date, status, assignee_id, assignee_ids, submission_notes').limit(2000);
         tasks = error ? [] : (data || []);
     }
     async function loadLogs() {
@@ -174,9 +174,9 @@
                     <div class="gp-pstatus"><span class="gp-dot"></span>${esc(status)}</div>
                     <div class="gp-ptasks">${taskLine}</div>
                     ${lateList ? `<ul class="gp-latelist">${lateList}</ul>` : ''}
-                    ${notes.map((n) => `<div class="gp-note"><span>${esc(n.data && n.data.text)}</span><button class="btn btn-ghost btn-sm" type="button" data-note-done="${esc(n.id)}">Done</button></div>`).join('')}
+                    ${notes.map(noteHtml).join('')}
                 </div>
-                <button class="btn btn-ghost btn-sm gp-pnote" type="button" data-note-for="${esc(p.id)}" data-note-name="${esc(p.name)}">Follow up</button>
+                <button class="btn btn-ghost btn-sm gp-pnote" type="button" data-note-for="${esc(p.id)}" data-note-name="${esc(p.name)}">Send or note</button>
             </div>`;
         }).join('');
         $('shOn').textContent = `${on}/${people.length}`;
@@ -227,15 +227,84 @@
         await reload('owner', loadOwner);
         return true;
     }
+    // A note, task or money item for someone, kept here and (by default) sent to their TrendSync account
+    // as a task, which shows on their Tasks tab and Home. TrendSync's code is unchanged: this only adds a
+    // row to its tasks table, as a TrendSync admin can. Money items are records only: nothing is paid.
+    const TS_CATEGORIES = ['Planning', 'Production', 'Asset Creation', 'Marketing', 'Release'];
+    const TS_STATUS = { todo: 'Not started on TrendSync', in_progress: 'Seen, in progress on TrendSync', review: 'Sent back for your review on TrendSync', done: 'Done on TrendSync' };
+    function noteHtml(n) {
+        const d = n.data || {};
+        const kind = d.type === 'task' ? 'Task' : d.type === 'money' ? 'Money' : 'Note';
+        const t = d.ts_task_id ? tasks.find((x) => x.id === d.ts_task_id) : null;
+        const where = d.ts_task_id ? (t ? TS_STATUS[t.status] || t.status : 'Sent to TrendSync') : 'Only here';
+        const amount = d.type === 'money' && Number(d.amount_kes) ? ` · KES ${Number(d.amount_kes).toLocaleString()}` : '';
+        const reply = t && t.submission_notes ? `<div class="gp-reply">Their note: ${esc(t.submission_notes)}</div>` : '';
+        return `<div class="gp-note gp-note-${esc(d.type || 'note')}"><div><span class="gp-note-kind">${kind}${esc(amount)}</span> ${esc(d.text)}
+            <div class="gp-note-where">${esc(where)}${d.due ? ` · due ${esc(d.due)}` : ''}</div>${reply}</div>
+            <button class="btn btn-ghost btn-sm" type="button" data-note-done="${esc(n.id)}">Close</button></div>`;
+    }
+    function senderName() { return myTeamName(); }
+    function tsTaskFor(type, teamId, text, due, category, amount) {
+        const from = senderName();
+        const first = text.split('\n')[0].slice(0, 90);
+        const title = type === 'task' ? first
+            : type === 'money' ? `Money: ${first}${amount ? ` (KES ${amount.toLocaleString()})` : ''}`
+            : `Message from ${from}: ${first}`;
+        const tail = type === 'money'
+            ? `Sent from the GTB intranet by ${from}. This is a record to act on: nothing has been paid or charged. Move it to In progress once you have read it.`
+            : `Sent from the GTB intranet by ${from}. Move it to In progress once you have read it.`;
+        return {
+            id: `gtb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            title: title.slice(0, 200),
+            description: `${text}\n\n${tail}`,
+            due_date: due,
+            status: 'todo',
+            assignee_id: teamId,
+            category: type === 'task' && TS_CATEGORIES.includes(category) ? category : 'Planning'
+        };
+    }
     function openFollowup(teamId, name) {
         if (needOwnerTable()) return;
-        openModal(`Follow up with ${name}`,
-            `<div class="field"><label>NOTE (only you see it)</label><textarea id="gpNoteText" rows="3" maxlength="1000" required placeholder="e.g. No sign-in on Tuesday and two tasks late. Ask what got in the way."></textarea></div>`,
+        const today = ymd(Date.now());
+        openModal(`Send or note: ${name}`, `
+            <div class="field"><label>WHAT IS IT</label><select id="gpType">
+                <option value="note">A message</option><option value="task">A task</option><option value="money">A money item</option>
+            </select></div>
+            <div class="field"><label id="gpTextLabel">MESSAGE</label><textarea id="gpNoteText" rows="3" maxlength="1500" required placeholder="e.g. No sign-in on Tuesday and two tasks late. What got in the way?"></textarea></div>
+            <div class="form-grid-2">
+                <div class="field"><label>DUE</label><input type="date" id="gpDue" value="${today}" min="${today}"></div>
+                <div class="field" id="gpCatField" hidden><label>TRENDSYNC CATEGORY</label><select id="gpCat">${TS_CATEGORIES.map((c) => `<option>${c}</option>`).join('')}</select></div>
+                <div class="field" id="gpAmtField" hidden><label>AMOUNT (KES)</label><input type="number" id="gpAmt" min="0" step="1" inputmode="numeric"></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="gpSend" checked> Send it to ${esc(name)} on TrendSync (it shows on their Tasks tab)</label>
+            <p class="gp-modal-note" id="gpMoneyNote" hidden>A money item is a record for them to act on. Nothing is paid or charged.</p>`,
             async () => {
+                const type = $('gpType').value;
                 const text = $('gpNoteText').value.trim();
                 if (!text) return false;
-                return saveRecord({ kind: 'followup', subject: teamId, data: { text, day: ymd(shDay || Date.now()), done: false } });
+                const due = $('gpDue').value || today;
+                const amount = type === 'money' ? (Number($('gpAmt').value) || null) : null;
+                let tsId = null;
+                if ($('gpSend').checked) {
+                    const row = tsTaskFor(type, teamId, text, due, $('gpCat').value, amount);
+                    const { error } = await sb.from('tasks').insert(row);
+                    if (error) { toast(`Not sent to TrendSync: ${error.message || 'try again'}`); return false; }
+                    tsId = row.id;
+                    tasks.push(row);
+                }
+                const ok = await saveRecord({ kind: 'followup', subject: teamId, data: { type, text, due, amount_kes: amount, ts_task_id: tsId, day: ymd(shDay || Date.now()), done: false } });
+                if (ok && tsId) toast(`Sent to ${name} on TrendSync.`);
+                return ok;
             });
+        const sync = () => {
+            const t = $('gpType').value;
+            $('gpTextLabel').textContent = t === 'task' ? 'TASK' : t === 'money' ? 'WHAT THE MONEY IS FOR' : 'MESSAGE';
+            $('gpCatField').hidden = t !== 'task';
+            $('gpAmtField').hidden = t !== 'money';
+            $('gpMoneyNote').hidden = t !== 'money';
+        };
+        $('gpType').addEventListener('change', sync);
+        sync();
     }
     async function closeFollowup(id) {
         const row = (owner || []).find((r) => r.id === id);
@@ -449,7 +518,7 @@
         const title = document.querySelector(`.sidebar .nav-item[data-target="${view}"] .label`);
         if (title) $('pageTitle').textContent = title.textContent;
         try {
-            if (view === 'shifts') { await Promise.all([once('team', loadTeam), once('tasks', loadTasks), once('logs', loadLogs), once('owner', loadOwner)]); renderShifts(); }
+            if (view === 'shifts') { await Promise.all([once('team', loadTeam), reload('tasks', loadTasks), once('logs', loadLogs), once('owner', loadOwner)]); renderShifts(); }
             else if (view === 'ventures') { await Promise.all([once('team', loadTeam), once('tasks', loadTasks), once('jobs', loadJobs), once('stores', loadStores), once('showcase', loadShowcase)]); renderVentures(); }
             else if (view === 'investors') { await once('owner', loadOwner); renderInvestors(); }
             else if (view === 'roles') { await Promise.all([once('team', loadTeam), once('stores', loadStores)]); await renderNames(); }
