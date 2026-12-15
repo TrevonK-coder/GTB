@@ -368,7 +368,8 @@
     }
 
     // ── documents & signatures ────────────────────────────
-    function docs() { return typeof GTB_DOCS !== 'undefined' ? GTB_DOCS : []; }
+    // Draft documents can't be signed and don't count toward "to sign".
+    function docs() { return typeof GTB_DOCS !== 'undefined' ? GTB_DOCS.filter((d) => !d.draft) : []; }
 
     async function loadSignatures() {
         const { data, error } = await sb.from('gtb_signatures').select('doc_id, doc_version, member_id, signed_name, method, signed_at').order('signed_at', { ascending: false });
@@ -392,6 +393,7 @@
     }
 
     window.gtbLiveSign = async function (doc, sig) {
+        if (doc.draft) { toast('This is a draft. It can\'t be signed until Trev confirms it.'); return false; }
         const name = String(sig.name || '').trim();
         if (name.length < 2) { toast('⚠ Type your full name so the signature has a name on it.'); return false; }
         const row = { doc_id: doc.id, doc_version: DOC_VERSION, member_id: me.id, signed_name: name, method: sig.method, signature: sig.method === 'drawn' ? sig.image : null };
@@ -412,7 +414,7 @@
     window.gtbLiveDocOpened = function (doc) {
         const s = sigFor(doc.id);
         const section = document.querySelector('#signModal .sig-section');
-        if (section) section.style.display = s ? 'none' : '';
+        if (section) section.style.display = (s || doc.draft) ? 'none' : '';
         if (s) {
             $('docPreviewArea').insertAdjacentHTML('beforeend',
                 `<div class="signed-stamp">✓ Signed by <strong>${esc(s.signed_name)}</strong> on ${new Date(s.signed_at).toLocaleString()} (${esc(s.method)})</div>`);

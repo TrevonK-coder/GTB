@@ -219,41 +219,17 @@ function setupActions() {
 function loadLeadershipView() {
     const statsContainer = document.getElementById('leadKpiStats');
     if (statsContainer) {
-        statsContainer.innerHTML = `
-            <div class="stat-box" style="background: rgba(34, 212, 122, 0.05); border-color: rgba(34, 212, 122, 0.2);">
-                <div class="stat-label mono">Team Velocity</div>
-                <div class="stat-value" style="color: var(--green);">94%</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label mono">Team Data Pending</div>
-                <div class="stat-value accent">3 Reports</div>
-            </div>
-        `;
+        // Sample numbers removed: they read as real team data.
+        statsContainer.innerHTML = '';
     }
 
     const todoList = document.getElementById('leadershipTodoList');
     if (todoList) {
         todoList.innerHTML = `
             <li class="action-item">
-                <input type="checkbox" style="width:18px;height:18px;margin-right:12px;accent-color:var(--accent);cursor:pointer;">
                 <div class="ai-text">
-                    <strong>Review Q1 Merch Budget</strong>
-                    <span>Awaiting your final sign-off before production.</span>
-                </div>
-                <div class="ai-badge red">Urgent</div>
-            </li>
-            <li class="action-item">
-                <input type="checkbox" style="width:18px;height:18px;margin-right:12px;accent-color:var(--accent);cursor:pointer;">
-                <div class="ai-text">
-                    <strong>Update Onboarding SOP</strong>
-                    <span>Add new security protocols for all new dimension members.</span>
-                </div>
-            </li>
-            <li class="action-item">
-                <input type="checkbox" style="width:18px;height:18px;margin-right:12px;accent-color:var(--accent);cursor:pointer;">
-                <div class="ai-text">
-                    <strong>Approve Profit Splits</strong>
-                    <span>Verify the distribution chart for this quarter's payout.</span>
+                    <strong>Your real tasks are in Tasks</strong>
+                    <span>This list used to hold sample items. Nothing here is live.</span>
                 </div>
             </li>
         `;
@@ -262,42 +238,18 @@ function loadLeadershipView() {
     const sopList = document.getElementById('leadershipSopList');
     if (sopList) {
         sopList.innerHTML = `
-            <p class="text-muted mb-4 pt-2" style="font-size:13px;line-height:1.5;">Standard Operating Procedures and required data tracking from all dimensions.</p>
+            <p class="text-muted mb-4 pt-2" style="font-size:13px;line-height:1.5;">Simple guides for how we work. Everything here is a draft until Trev confirms it.</p>
             <div class="doc-list">
                 <div class="doc-item">
                     <div class="doc-info">
-                        <span class="doc-icon">📘</span>
+                        <span class="doc-icon">📋</span>
                         <div class="doc-meta">
-                            <span class="doc-title">Project Initiation SOP</span>
-                            <span class="doc-date">Updated: Jan 12, 2026</span>
+                            <span class="doc-title">How a role works at GTB (draft)</span>
+                            <span class="doc-date">Open it in Documents</span>
                         </div>
                     </div>
                     <div class="doc-actions">
-                        <button class="btn btn-ghost btn-sm">View Manual</button>
-                    </div>
-                </div>
-                <div class="doc-item">
-                    <div class="doc-info">
-                        <span class="doc-icon">📊</span>
-                        <div class="doc-meta">
-                            <span class="doc-title">Weekly KPI Reporting Standard</span>
-                            <span class="doc-date">Required by all dimensions (Fridays)</span>
-                        </div>
-                    </div>
-                    <div class="doc-actions">
-                        <button class="btn btn-primary btn-sm">Request Data Update</button>
-                    </div>
-                </div>
-                <div class="doc-item">
-                    <div class="doc-info">
-                        <span class="doc-icon">⚙️</span>
-                        <div class="doc-meta">
-                            <span class="doc-title">System Outage Protocol</span>
-                            <span class="doc-date">Maintained by The Architect</span>
-                        </div>
-                    </div>
-                    <div class="doc-actions">
-                        <button class="btn btn-ghost btn-sm">View Protocol</button>
+                        <button class="btn btn-ghost btn-sm" onclick="openDocViewer('gtb-role-sop')">View</button>
                     </div>
                 </div>
             </div>
@@ -348,84 +300,84 @@ const MARKETPLACE_ROLES = [
         title: 'Social Media Manager',
         desc: 'Own all GTB social channels. Plan, schedule, and publish content across Instagram, TikTok, and YouTube. Drive engagement and follower growth.',
         kpis: ['Post 5× per week per platform', 'Grow followers by 10% per quarter', 'Report weekly engagement metrics'],
-        revenue: '$1,200/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm2', icon: '🤝', category: 'sales',
         title: 'Brand Partnerships Lead',
         desc: 'Prospect and close brand sponsorship deals for the collective. Manage relationships with sponsors and negotiate campaign terms.',
         kpis: ['Close 2+ deals per month', 'Maintain sponsor CRM', 'Deliver post-campaign ROI reports'],
-        revenue: '$2,500/mo + 5% commission', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm3', icon: '📝', category: 'content',
         title: 'Content Strategist',
         desc: 'Build and maintain a content calendar for all GTB verticals. Ideate viral concepts aligned with each dimension\'s niche.',
         kpis: ['Monthly content calendar', '1 viral concept pitch per week', 'Cross-dimension content synergy'],
-        revenue: '$900/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm4', icon: '🎨', category: 'creative',
         title: 'Graphic Designer',
         desc: 'Design all visual assets — social graphics, merchandise layouts, presentations, and brand identity materials for GTB Collective.',
         kpis: ['Deliver assets within 48hrs', 'Maintain brand style guide', 'Design 20+ assets per month'],
-        revenue: '$1,000/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm5', icon: '📊', category: 'ops',
         title: 'Operations Coordinator',
         desc: 'Track project timelines, member deliverables, and internal communications. Ensure every dimension hits its weekly targets.',
         kpis: ['Weekly progress reports', 'On-time project delivery rate >90%', 'Manage tool stack & subscriptions'],
-        revenue: '$800/mo', status: 'taken'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm6', icon: '🎥', category: 'content',
         title: 'Video Editor',
         desc: 'Edit all GTB YouTube videos, reels, and TikToks. Maintain consistent visual language; color grade, cut, and export at broadcast quality.',
         kpis: ['Deliver edits within 72hrs of raw footage', 'Edit 12+ videos per month', 'Archive project files'],
-        revenue: '$1,500/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm7', icon: '💼', category: 'sales',
         title: 'Merch Sales Manager',
         desc: 'Drive sales for gladtobe.co.ke — manage campaigns, flash sales, and promotions. Coordinate with the store and logistics.',
         kpis: ['Hit monthly GMV target', 'Run 2+ promotions per month', 'Reduce cart abandonment rate'],
-        revenue: '$700/mo + 3% GMV', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm8', icon: '🌐', category: 'tech',
         title: 'SEO & Growth Hacker',
         desc: 'Optimize all GTB digital properties for search and organic growth. Run A/B tests and own the analytics stack.',
         kpis: ['Improve organic traffic 15% per quarter', 'Monthly SEO audit', 'Own Google Analytics dashboards'],
-        revenue: '$1,100/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm9', icon: '💡', category: 'creative',
         title: 'Creative Director (Freelance)',
         desc: 'Drive overarching creative vision for campaigns, events, and drops. Collaborate with The Visionary and The Artist on GTB brand directions.',
         kpis: ['Deliver 1 campaign brief per month', 'Attend weekly creative syncs', 'Maintain moodboard & direction doc'],
-        revenue: '$1,800/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm10', icon: '🤖', category: 'tech',
         title: 'AI Tools Integrator',
         desc: 'Research and implement AI automations across GTB workflows — content, analytics, and customer engagement. Work under The Architect.',
         kpis: ['Integrate 1 new tool per month', 'Document all automation flows', 'Reduce manual work by 20%'],
-        revenue: '$1,300/mo', status: 'taken'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm11', icon: '📣', category: 'sales',
         title: 'Affiliate & Influencer Manager',
         desc: 'Recruit and manage affiliate partners and micro-influencers who promote GTB merch and content. Track conversions and commissions.',
         kpis: ['Onboard 5+ affiliates per month', 'Track clicks & conversions', 'Payout affiliates on time'],
-        revenue: '$850/mo + 2% affiliate sales', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     },
     {
         id: 'm12', icon: '📋', category: 'ops',
         title: 'Finance & Invoicing Officer',
         desc: 'Manage invoices, expense tracking, and profit distribution records. Prepare monthly financial summaries for The Architect review.',
         kpis: ['Submit expense report by 5th of month', 'Zero overdue invoices', 'Maintain finance spreadsheet'],
-        revenue: '$750/mo', status: 'available'
+        revenue: 'To be agreed', status: 'available'
     }
 ];
 
@@ -509,7 +461,7 @@ function renderMarketplace(filter) {
     if (countEl) countEl.textContent = filter === 'all' ? totalAvail : available;
     if (badgeEl) badgeEl.textContent = totalAvail;
 
-    grid.innerHTML = filtered.map(r => `
+    grid.innerHTML = `<p class="sample-note" style="grid-column:1/-1;">These roles are ideas, not filled positions. Pay and duties are agreed with each person before they start.</p>` + filtered.map(r => `
         <div class="mkt-card ${r.status === 'taken' ? 'taken' : ''}">
             <div class="mkt-card-top">
                 <span class="mkt-icon">${r.icon}</span>
@@ -524,7 +476,7 @@ function renderMarketplace(filter) {
             </div>
             <div class="mkt-card-footer">
                 <div class="mkt-revenue">
-                    <span class="rev-label">Revenue Potential</span>
+                    <span class="rev-label">Pay</span>
                     <span class="rev-val">${r.revenue}</span>
                 </div>
                 ${r.status === 'available'
@@ -546,117 +498,14 @@ window.openApplyModal = function(id, title) {
 // ════════════════════════════════════
 // ROLE WORKSPACE PANEL
 // ════════════════════════════════════
+// Sample tasks and files were removed: they read as real work. Live tasks are in Tasks.
 const ROLE_WORKSPACE_DATA = {
-    architect: {
-        tasks: [
-            { text: 'Review pending member requests in Command Center', due: 'Today', urgent: true },
-            { text: 'Verify cloud deployment pipeline is green', due: 'Today', urgent: false },
-            { text: 'Sign Q4 Partner Agreement', due: 'Mar 15', urgent: true },
-            { text: 'Approve Q2 investment proposals', due: 'Mar 20', urgent: false },
-            { text: 'Update system outage protocol', due: 'Mar 31', urgent: false },
-        ],
-        files: [
-            { name: 'GTB System Architecture', type: 'PDF', icon: '📄' },
-            { name: 'Server Access Credentials', type: 'Encrypted Doc', icon: '🔐' },
-            { name: 'Cloud Cost Report Q1', type: 'Sheet', icon: '📊' },
-        ],
-    },
-    performer: {
-        tasks: [
-            { text: 'Post 3 short-form reels this week', due: 'Fri', urgent: false },
-            { text: 'Film the GTB behind-the-scenes vlog', due: 'Mar 14', urgent: true },
-            { text: 'Submit expense claim for Adobe CC', due: 'Mar 15', urgent: true },
-            { text: 'Engage with 50 targeted accounts', due: 'Daily', urgent: false },
-        ],
-        files: [
-            { name: 'Content Calendar Q1', type: 'Sheet', icon: '📅' },
-            { name: 'Brand Guidelines', type: 'PDF', icon: '🎨' },
-            { name: 'Script Template', type: 'Doc', icon: '📝' },
-        ],
-    },
-    visionary: {
-        tasks: [
-            { text: 'Edit and export Episode 3 footage', due: 'Mar 14', urgent: true },
-            { text: 'Submit leave application for Mar 15-17', due: 'Today', urgent: true },
-            { text: 'Grade color for GTB launch teaser', due: 'Mar 18', urgent: false },
-            { text: 'Upload raw footage to shared drive', due: 'Mar 13', urgent: false },
-        ],
-        files: [
-            { name: 'GTB Brand Moodboard', type: 'Image', icon: '🖼️' },
-            { name: 'Shoot Schedule', type: 'Sheet', icon: '📊' },
-            { name: 'Episode 3 Brief', type: 'Doc', icon: '📝' },
-        ],
-    },
-    specialist: {
-        tasks: [
-            { text: 'Submit medical conference reimbursement', due: 'Today', urgent: true },
-            { text: 'Publish weekly health tip for GTB feed', due: 'Wed', urgent: false },
-            { text: 'Complete hydration tracker review', due: 'Fri', urgent: false },
-            { text: 'Prepare wellness protocol document', due: 'Mar 20', urgent: false },
-        ],
-        files: [
-            { name: 'Health Protocol SOP', type: 'PDF', icon: '📚' },
-            { name: 'Member Wellness Data', type: 'Sheet', icon: '📊' },
-            { name: 'GTB Diet Plan Template', type: 'Doc', icon: '🍎' },
-        ],
-    },
-    gastronomist: {
-        tasks: [
-            { text: 'Submit leave request for catering event', due: 'Today', urgent: true },
-            { text: 'Pay monthly contribution (KES 3,000)', due: 'Mar 5', urgent: true },
-            { text: 'Plan menu for GTB Annual Meetup', due: 'Apr 01', urgent: false },
-        ],
-        files: [
-            { name: 'Event Catering Brief', type: 'Doc', icon: '🍽️' },
-            { name: 'GTB Nutrition Guide', type: 'PDF', icon: '🍏' },
-            { name: 'Budget Sheet Q2', type: 'Sheet', icon: '📊' },
-        ],
-    },
-    polymath: {
-        tasks: [
-            { text: 'Pay monthly contribution (KES 3,000)', due: 'Mar 5', urgent: true },
-            { text: 'Draft press release for Q2 launch', due: 'Mar 16', urgent: false },
-            { text: 'Record 2 podcast segments this week', due: 'Fri', urgent: false },
-        ],
-        files: [
-            { name: 'Press Kit 2026', type: 'PDF', icon: '📄' },
-            { name: 'Episode Script Archive', type: 'Doc', icon: '🎙️' },
-            { name: 'GTB Style Guide', type: 'PDF', icon: '🎨' },
-        ],
-    },
-    artist: {
-        tasks: [
-            { text: 'Produce 2 beats for GTB intro library', due: 'Mar 18', urgent: false },
-            { text: 'Submit monthly contribution (KES 3,000)', due: 'Mar 5', urgent: false },
-            { text: 'Create GTB sonic identity document', due: 'Mar 30', urgent: false },
-        ],
-        files: [
-            { name: 'GTB Sound Library', type: 'Folder', icon: '🎵' },
-            { name: 'Branding Brief', type: 'PDF', icon: '🎨' },
-            { name: 'Licensing Template', type: 'Doc', icon: '📝' },
-        ],
-    },
-    engineer: {
-        tasks: [
-            { text: 'Deploy latest build to staging server', due: 'Today', urgent: true },
-            { text: 'Review CI/CD pipeline configuration', due: 'Mar 14', urgent: false },
-            { text: 'Fix broken API endpoint on portal', due: 'Today', urgent: true },
-            { text: 'Submit contribution (KES 3,000)', due: 'Mar 5', urgent: false },
-        ],
-        files: [
-            { name: 'GTB API Docs', type: 'Doc', icon: '⚙️' },
-            { name: 'Deployment Checklist', type: 'PDF', icon: '📄' },
-            { name: 'Environment Variables', type: 'Encrypted', icon: '🔐' },
-        ],
-    }
+    architect: { tasks: [], files: [] }
 };
 
 const GLOBAL_REMINDERS = [
-    { text: 'KES 3,000 contribution due by the 5th', type: 'critical', icon: '💳' },
-    { text: 'Weekly KPI report must be submitted by Friday', type: 'warning', icon: '📊' },
-    { text: 'All documents pending signature need urgent attention', type: 'critical', icon: '✍️' },
-    { text: 'New open roles available in the Marketplace', type: 'info', icon: '🛒' },
-    { text: 'Fundraiser: GTB Annual Meetup — 64% goal remaining', type: 'warning', icon: '🎉' },
+    { text: 'Documents here are drafts until Trev confirms them. Nothing needs signing yet.', type: 'info', icon: '📝' },
+    { text: 'Your live tasks are in Tasks.', type: 'info', icon: '✅' },
 ];
 
 function loadWorkspace() {
@@ -670,7 +519,8 @@ function loadWorkspace() {
     // Tasks
     const taskList = document.getElementById('wsTaskList');
     if (taskList && data.tasks) {
-        taskList.innerHTML = data.tasks.map((t, i) => `
+        taskList.innerHTML = data.tasks.length ? '' : '<li class="ws-task"><div class="task-meta"><span>Nothing here yet. Your live tasks are in Tasks.</span></div></li>';
+        taskList.innerHTML += data.tasks.map((t, i) => `
             <li class="ws-task" id="wst-${i}">
                 <input type="checkbox" id="wstck-${i}" onchange="toggleWsTask(${i})">
                 <div class="task-meta">
@@ -765,9 +615,7 @@ function initAssistant() {
         const urgentTasks = getUrgentTasks();
         const allReminders = [
             ...urgentTasks.map(t => ({ icon: '🔴', text: t.text, sub: `Due: ${t.due}`, level: 'critical' })),
-            { icon: '💳', text: 'Monthly KES 3,000 contribution', sub: 'Due: 5th of every month — check your status', level: 'warning' },
-            { icon: '✍️', text: 'Unsigned documents awaiting you', sub: 'Navigate to Documents → Sign Now', level: 'warning' },
-            { icon: '📊', text: 'Submit weekly KPI report', sub: 'Required by all dimensions every Friday', level: 'normal' },
+            { icon: '💳', text: 'Monthly contribution', sub: 'Amount and due day are in Treasury', level: 'normal' },
         ];
 
         const tasksEl = document.getElementById('assistantTasks');
@@ -851,84 +699,85 @@ function initAssistant() {
 // ════════════════════════════════════
 
 // ── GTB Document Registry ─────────────────────────────────────
+// Every document here is a DRAFT. Nothing has been agreed, so nothing can be signed yet.
+// When Trev confirms a document: remove its draft flag, set status 'needs-signature',
+// and bump DOC_VERSION in intranet-live.js if the wording changed.
+const DRAFT_BANNER = '<div class="clause"><strong>Draft, not in use.</strong> Nothing in this document is agreed yet, and it can\'t be signed until Trev confirms it.</div>';
 const GTB_DOCS = [
     {
         id: 'gtb-member-agreement',
-        title: 'GTB Member Agreement',
+        title: 'GTB Member Agreement (draft)',
         type: 'Contract',
         category: 'Legal',
-        status: 'needs-signature',
-        date: 'Mar 2026',
+        draft: true,
+        status: 'draft',
+        date: 'Draft',
         icon: '📜',
         content: `
-            <h2>GTB Collective Member Agreement</h2>
-            <p><strong>Date:</strong> March 2026 &nbsp;|&nbsp; <strong>Version:</strong> 2.1</p>
-            <h3>1. Purpose</h3>
-            <p>This agreement governs the terms under which each member of Glad To Be (GTB) participates in the collective. By signing, you confirm your understanding and acceptance of all obligations herein.</p>
-            <div class="clause">Every member is required to contribute KES 3,000 per calendar month, due no later than the 5th of each month, to cover shared operational costs including but not limited to hosting, software licenses, and event reserves.</div>
-            <h3>2. Roles & Responsibilities</h3>
-            <p>Each member occupies a specific Dimension within the GTB collective. Members are expected to fulfil the responsibilities associated with their Dimension and contribute actively to the collective's KPIs.</p>
-            <h3>3. Investment Participation</h3>
-            <p>Members who participate in collective investment pools agree to a minimum 60-day lock-in period. Investment returns are distributed quarterly after a 20% reinvestment deduction.</p>
-            <h3>4. Confidentiality</h3>
-            <div class="clause">All internal financials, strategies, and member data are strictly confidential. Sharing this information outside the collective without written consent from The Architect constitutes a breach of this agreement.</div>
-            <h3>5. Exit Clause</h3>
-            <p>A departing member forfeits their investment share for the current quarter. All prior returns are retained. Notice of exit must be submitted in writing at least 30 days in advance.</p>
+            <h2>GTB Member Agreement (draft)</h2>
+            ${DRAFT_BANNER}
+            <h3>What it will cover</h3>
+            <p>1. What being a member means.<br>2. Monthly contribution: amount and due day (see Treasury).<br>3. Roles and what each member does.<br>4. Investments: how members agree to them.<br>5. Keeping internal information private.<br>6. Leaving GTB.</p>
+            <p>Each point will be written and agreed together before anyone signs.</p>
         `
     },
     {
         id: 'gtb-nda',
-        title: 'Non-Disclosure Agreement (NDA)',
+        title: 'Non-Disclosure Agreement (draft)',
         type: 'NDA',
         category: 'Legal',
-        status: 'signed',
-        date: 'Jan 2026',
+        draft: true,
+        status: 'draft',
+        date: 'Draft',
         icon: '🔒',
         content: `
-            <h2>GTB Non-Disclosure Agreement</h2>
-            <p><strong>Date:</strong> January 2026 &nbsp;|&nbsp; <strong>Status:</strong> SIGNED</p>
-            <h3>1. Confidential Information</h3>
-            <p>For purposes of this Agreement, "Confidential Information" means any proprietary data, business strategies, financial information, or creative works developed by or shared within the GTB Collective.</p>
-            <div class="clause">The receiving party agrees not to disclose, publish, or otherwise reveal any Confidential Information received from the disclosing party to any other person or entity without prior written approval.</div>
-            <h3>2. Term</h3>
-            <p>This obligation shall remain in effect for 3 years following the termination of membership.</p>
+            <h2>Non-Disclosure Agreement (draft)</h2>
+            ${DRAFT_BANNER}
+            <h3>What it will cover</h3>
+            <p>1. What counts as private: money, plans, member details, unreleased work.<br>2. Not sharing it outside GTB without permission.<br>3. How long this lasts: to be agreed.</p>
         `
     },
     {
         id: 'gtb-investment-consent',
-        title: 'Q1 2026 Investment Consent Form',
+        title: 'Investment Consent Form (draft)',
         type: 'Investment',
         category: 'Finance',
-        status: 'needs-signature',
-        date: 'Mar 2026',
+        draft: true,
+        status: 'draft',
+        date: 'Draft',
         icon: '📈',
         content: `
-            <h2>Q1 2026 Collective Investment Consent</h2>
-            <p><strong>Investment:</strong> Kenya Treasury Bills (91-Day) &nbsp;|&nbsp; <strong>Pool size:</strong> KES 120,000</p>
-            <h3>Terms</h3>
-            <p>Each consenting member authorizes the allocation of up to KES 15,000 from the treasury pool into Kenya Treasury Bills for a 91-day period at a projected interest rate of 14.5% per annum.</p>
-            <div class="clause">Returns will be distributed equally among consenting members after the 91-day maturity period, with 20% reinvested back into the pool as per GTB financial rules.</div>
-            <h3>Risk Acknowledgement</h3>
-            <p>I understand government securities carry minimal risk but are not guaranteed. I have read and understand the investment terms.</p>
+            <h2>Investment Consent Form (draft)</h2>
+            ${DRAFT_BANNER}
+            <h3>What it will cover</h3>
+            <p>1. What the investment is.<br>2. How much each member puts in.<br>3. How long the money is held.<br>4. How returns are shared.<br>5. The risks.</p>
+            <p>No investment has been chosen, and no amounts are agreed.</p>
         `
     },
     {
         id: 'gtb-role-sop',
-        title: 'Role SOP & KPI Agreement',
+        title: 'How a role works at GTB (draft)',
         type: 'SOP',
         category: 'Operations',
-        status: 'signed',
-        date: 'Feb 2026',
+        draft: true,
+        status: 'draft',
+        date: 'Draft',
         icon: '📋',
         content: `
-            <h2>Standard Operating Procedure — Member Role KPIs</h2>
-            <p>This document outlines the expected Key Performance Indicators (KPIs) for your role Dimension at GTB.</p>
-            <div class="clause">Members are required to submit a weekly KPI report every Friday before 11:59 PM EAT. Failure to submit 3 consecutive reports will trigger a performance review with The Architect.</div>
-            <h3>Universal KPIs (All Members)</h3>
-            <p>1. Monthly contribution — paid by 5th<br>2. Weekly KPI report — submitted by Friday<br>3. Document signing — within 48hrs of issuance<br>4. Meeting attendance — min 75% per month</p>
+            <h2>How a role works at GTB (draft)</h2>
+            ${DRAFT_BANNER}
+            <h3>Steps</h3>
+            <p>1. <strong>Founder:</strong> writes the role in one line: what it is for.<br>
+            2. <strong>Founder and member:</strong> agree the duties, hours and pay in writing.<br>
+            3. <strong>Member:</strong> picks up tasks in Tasks and marks them done.<br>
+            4. <strong>Member:</strong> posts a short update in Messages once a week.<br>
+            5. <strong>Founder:</strong> checks in once a month and adjusts the role if needed.</p>
+            <h3>Done looks like</h3>
+            <p>Each member knows their role in one line, their tasks are in Tasks, and anything they agreed is written down.</p>
         `
     },
 ];
+
 
 // ── Document List UI ──────────────────────────────────────────
 function loadDocumentSystem() {
@@ -950,6 +799,7 @@ function renderDocList() {
     if (!list) return;
     list.innerHTML = GTB_DOCS.map(doc => {
         const isSigned = doc.status === 'signed';
+        const isDraft = Boolean(doc.draft);
         return `
         <div class="doc-item">
             <div class="doc-info">
@@ -960,9 +810,11 @@ function renderDocList() {
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-                ${isSigned
-                    ? `<span class="tx-status confirmed">✓ Signed</span>`
-                    : `<span class="tx-status pending">⚠ Needs Signature</span>`}
+                ${isDraft
+                    ? `<span class="tx-status">Draft, not for signing</span>`
+                    : isSigned
+                        ? `<span class="tx-status confirmed">✓ Signed</span>`
+                        : `<span class="tx-status pending">⚠ Needs Signature</span>`}
                 <button class="btn btn-ghost btn-sm" onclick="openDocViewer('${doc.id}')">View</button>
                 <button class="btn btn-ghost btn-sm" onclick="generateGTBPdf('${doc.id}')">⬇️ PDF</button>
             </div>
@@ -1308,14 +1160,14 @@ window.reactToVideo = function(id, emoji) {
 
 // ── AI Document Assistant ─────────────────────────────────────
 const AI_KNOWLEDGE_BASE = {
-    'sign': (role) => `You currently have ${GTB_DOCS.filter(d => d.status === 'needs-signature').length} documents awaiting your signature:\n${GTB_DOCS.filter(d => d.status === 'needs-signature').map(d => `• ${d.title} (${d.type})`).join('\n')}\n\nClick "View" next to each one on the Documents tab and draw or type your signature to sign.`,
-    'contribution': () => `**GTB Monthly Contribution Rules:**\n• Amount: KES 3,000 per member per month\n• Due date: 5th of each month\n• Late payment penalty: KES 300\n• Payment method: M-Pesa Paybill 522522, Account: GTB-[Your Name]\n• Arrears beyond 2 months trigger a formal compliance review`,
-    'exit': () => `**GTB Exit Clause:**\nA departing member forfeits their investment share for the current quarter. All previously distributed returns are retained. You must provide written notice of exit at least 30 days in advance to The Architect.`,
-    'investment': () => `**GTB Investment Rules:**\n• Minimum lock-in: 60 days\n• Returns distributed quarterly\n• 20% reinvested back into the pool\n• Each member receives 12.5% of net returns\n• Investments require majority member consent before activation`,
-    'nda': () => `**Your NDA Summary:**\nYou are bound by a 3-year confidentiality obligation covering all GTB financials, strategies, member data, and creative works. Violations can result in expulsion from the collective and civil liability.`,
-    'role': (role) => `**Your Role Agreement (${role || 'Member'} Dimension):**\n• Submit KPI report every Friday before 11:59 PM EAT\n• Attend a minimum of 75% of monthly meetings\n• Sign all issued documents within 48 hours\n• Pay monthly contribution by the 5th\n• Deliver Dimension-specific KPIs as agreed with The Architect`,
-    'summary': (role) => `**Your Document Status Summary:**\n${GTB_DOCS.map(d => `• ${d.icon} ${d.title} — ${d.status === 'signed' ? '✅ Signed' : '⚠️ Needs your signature'}`).join('\n')}`,
-    'default': (q) => `I understand you're asking about: "${q}". Based on GTB's documents, all members are bound by the Member Agreement, NDA, and Role SOP. For specific clause interpretations, consult The Architect directly. You can also view any document in the Documents tab and I'll help explain it.`,
+    'sign': () => `Nothing needs signing right now. Every document here is a draft until Trev confirms it.`,
+    'contribution': () => `The monthly contribution amount and due day are shown in Treasury. Ask Trev if you're unsure how to pay.`,
+    'exit': () => `How leaving GTB works hasn't been agreed yet. It will be in the Member Agreement once it's confirmed.`,
+    'investment': () => `No investment rules are agreed yet. The Investment Consent Form is a draft.`,
+    'nda': () => `The NDA is a draft. Nobody has signed it yet.`,
+    'role': () => `Roles are agreed one by one with Trev. See "How a role works at GTB (draft)" in Documents.`,
+    'summary': () => `**Documents:**\n${GTB_DOCS.map(d => `• ${d.icon} ${d.title}: ${d.draft ? 'draft, not for signing' : d.status === 'signed' ? 'signed' : 'needs your signature'}`).join('\n')}`,
+    'default': (q) => `I understand you're asking about: "${q}". The documents here are drafts, so nothing in them is agreed yet. Ask Trev directly.`,
 };
 
 function getAIResponse(question, role) {
