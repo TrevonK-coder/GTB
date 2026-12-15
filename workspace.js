@@ -54,6 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (cmdNav) cmdNav.style.display = 'flex';
             safe(loadCommandCenter);
         }
+        if (currentMember.viewOnly) showViewOnlyBanner();
         if (window.gtbLiveInit) window.gtbLiveInit(currentMember);
     } else {
         document.getElementById('userName').textContent = "Unknown User";
@@ -63,6 +64,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupNavigation();
     setupActions();
 });
+
+// View-only ("minor") admin: can see everything, the database refuses changes.
+function showViewOnlyBanner() {
+    if (document.getElementById('viewOnlyBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'viewOnlyBanner';
+    bar.setAttribute('role', 'status');
+    bar.textContent = 'View-only admin: you can see everything here, but changes, payments and approvals are blocked.';
+    bar.style.cssText = 'position:sticky;top:0;z-index:50;padding:8px 14px;font:500 12px/1.4 "DM Mono",monospace;text-align:center;background:rgba(128,85,255,.16);color:#d9ccff;border-bottom:1px solid rgba(128,85,255,.35)';
+    (document.querySelector('.content-area') || document.body).prepend(bar);
+}
 
 // Navigation Handling
 function setupNavigation() {
