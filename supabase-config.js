@@ -12,7 +12,11 @@ function setGroqKey(key) { localStorage.setItem('gtb_groq_key', key); }
 let _gtbClient = null;
 function gtbClient() {
     // One sign-in for every *.gladtobuild.tech site (see gtb-auth.js).
-    if (!_gtbClient && window.supabase) _gtbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { ...(window.gtbAuth ? window.gtbAuth() : {}) } });
+    if (!_gtbClient && window.supabase) {
+        _gtbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { ...(window.gtbAuth ? window.gtbAuth() : {}) } });
+        // Signed out after 30 minutes without use of any Glad To Build site (see gtb-auth.js); working keeps you in.
+        if (window.gtbIdleWatch) window.gtbIdleWatch(_gtbClient, { reload: true });
+    }
     return _gtbClient;
 }
 
