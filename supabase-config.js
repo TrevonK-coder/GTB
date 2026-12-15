@@ -29,37 +29,23 @@ async function gtbCurrentMember() {
     if (!session) return null;
     await sb.rpc('gtb_claim_member');
     const { data } = await sb.from('members').select('*').eq('user_id', session.user.id).maybeSingle();
-    // Cross-site admin tier (public.platform_admins in the shared Supabase project): 'super_admin', 'viewer_admin' or null.
-    // A view-only ("minor") admin sees every GTB page, but the database refuses their changes.
-    let level = null;
-    try { const r = await sb.rpc('platform_level'); level = (r && !r.error && r.data) || null; } catch (_) { level = null; }
-    if (!data) {
-        if (!level) return null;
-        return {
-            id: null,
-            email: session.user.email,
-            role: level === 'super_admin' ? 'super admin' : 'view-only admin',
-            title: level === 'super_admin' ? 'Super admin' : 'View-only admin',
-            isAdmin: true,
-            viewOnly: level !== 'super_admin',
-            row: null,
-            user: session.user
-        };
-    }
-    const realAdmin = data.is_admin === true || level === 'super_admin';
+    // The intranet is for GTB members only (a row in public.members). Admin rights on other Glad To Build
+    // sites (public.platform_admins: super_admin / viewer_admin) no longer open it on their own.
+    // GTB oversight is members.is_admin (Trev, the founding member).
+    if (!data) return null;
     return {
         id: data.id,
         email: session.user.email,
         role: data.role || data.id,
         title: data.display_name || data.id,
-        isAdmin: realAdmin || level === 'viewer_admin',
-        viewOnly: !realAdmin && level === 'viewer_admin',
+        isAdmin: data.is_admin === true,
+        viewOnly: false,
         row: data,
         user: session.user
     };
 }
 
-const GTB_NOT_MEMBER = 'This account is not on the GTB member list yet. Ask the Architect to add your email.';
+const GTB_NOT_MEMBER = 'The GTB intranet is for GTB members only. Trev adds members once they are onboarded.';
 
 // ── Default Member Data ─────────────────────────────────
 const DEFAULT_MEMBERS = {
